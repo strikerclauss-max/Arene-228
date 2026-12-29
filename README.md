@@ -117,6 +117,10 @@ npx eslint firestore.rules
 
 4. Add your production domain to **Authorized domains** in Firebase Authentication settings.
 
+## Contributing
+
+Arène 228 is built for grassroots gaming communities and welcomes bug reports, test improvements, and pull requests. Please review [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before getting started.
+
 ## License
 
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
