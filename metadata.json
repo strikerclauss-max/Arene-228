@@ -1,0 +1,6 @@
+{
+  "name": "Arène 228",
+  "description": "Plateforme web pour créer et piloter des tournois de jeux vidéo sur mobile et grand écran, avec inscriptions, tableaux clairs et gestion des récompenses en FCFA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

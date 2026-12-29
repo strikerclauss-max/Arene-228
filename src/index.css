@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+
+  --bg-canvas: #F2F2F7;
+  --bg-surface: #FFFFFF;
+  --bg-surface-secondary: #E8E8ED;
+  --bg-nav: rgba(242, 242, 247, 0.82);
+
+  --text-primary: #000000;
+  --text-secondary: #5F5F66;
+
+  --separator: rgba(60, 60, 67, 0.16);
+  --separator-strong: rgba(60, 60, 67, 0.28);
+
+  --accent: #0071EC;
+  --accent-hover: #005EC4;
+  --accent-ink: #FFFFFF;
+  --accent-text: #005CC0;
+
+  --danger: #C92A2A;
+  --success: #0B6B43;
+  --pitch: #0B1E5B;
+  --pitch-line: rgba(255, 255, 255, 0.22);
+
+  --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Compatibility aliases for views pending redesign */
+  --color-ink: var(--text-primary);
+  --color-chalk: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-line: var(--separator);
+  --color-muted: var(--text-secondary);
+  --color-action: var(--accent);
+  --color-action-hover: var(--accent-hover);
+  --font-display: var(--font-system);
+  --font-body: var(--font-system);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-canvas: #000000;
+    --bg-surface: #1C1C1E;
+    --bg-surface-secondary: #2C2C2E;
+    --bg-nav: rgba(28, 28, 30, 0.82);
+
+    --text-primary: #FFFFFF;
+    --text-secondary: #A1A1A6;
+
+    --separator: rgba(255, 255, 255, 0.14);
+    --separator-strong: rgba(255, 255, 255, 0.26);
+
+    --accent: #0071EC;
+    --accent-hover: #1A84FA;
+    --accent-ink: #FFFFFF;
+    --accent-text: #4DA3FF;
+
+    --danger: #FF6961;
+    --success: #34C759;
+    --pitch: #0B1E5B;
+    --pitch-line: rgba(255, 255, 255, 0.22);
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-system);
+    font-size: 16px;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-system);
+    font-size: 17px;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display, .font-body {
+    font-family: var(--font-system);
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-system);
+}
+
+.font-body {
+  font-family: var(--font-system);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-glass {
+  background-color: var(--bg-nav);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+.ui-motion {
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes winner-advance {
+  0% {
+    transform: translateY(4px);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-winner-advance {
+  animation: winner-advance 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

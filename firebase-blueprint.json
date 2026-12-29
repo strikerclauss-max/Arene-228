@@ -1,0 +1,458 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Profil public d'un joueur ou organisateur (aucune donnée personnelle sensible).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "handle": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "skillLevel": { "type": "string", "enum": ["debutant", "intermediaire", "confirme", "expert"] },
+        "preferredRole": { "type": "string", "enum": ["joueur", "organisateur", "les_deux"] },
+        "gameAccounts": { "type": "array", "description": "Comptes de jeu liés (max 8 entrées)." },
+        "bio": { "type": "string", "maxLength": 280 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "handle", "skillLevel", "preferredRole", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Informations privées et PII isolées du profil public.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "emailVerified": { "type": "boolean" },
+        "timezone": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "demoWalletCents": { "type": "integer", "description": "Solde fictif en centimes (mode démonstration)." },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "emailVerified", "timezone", "demoWalletCents", "updatedAt"]
+    },
+    "Team": {
+      "title": "Team",
+      "description": "Équipe de compétition avec capitaine, titulaires, remplaçants et coach.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "tag": { "type": "string", "minLength": 2, "maxLength": 6, "pattern": "^[a-zA-Z0-9]+$" },
+        "gameId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "spaceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "captainId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rosterIds": { "type": "array", "description": "UIDs des titulaires (max 10)." },
+        "substituteIds": { "type": "array", "description": "UIDs des remplaçants (max 5)." },
+        "coachId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "tag", "gameId", "captainId", "rosterIds", "createdAt", "updatedAt"]
+    },
+    "Space": {
+      "title": "Space",
+      "description": "Espace public d'un organisateur (identité, couleurs, tournois, membres).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "maxLength": 400 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "visibility": { "type": "string", "enum": ["public", "unlisted"] },
+        "primaryColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "accentColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "sponsors": { "type": "array", "description": "Partenaires sérialisés (max 12)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "ownerId", "visibility", "primaryColor", "accentColor", "createdAt", "updatedAt"]
+    },
+    "SpaceMember": {
+      "title": "SpaceMember",
+      "description": "Rôle d'un membre rattaché à un espace.",
+      "type": "object",
+      "properties": {
+        "spaceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["owner", "admin", "moderator", "player"] },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["spaceId", "userId", "role", "displayName", "joinedAt"]
+    },
+    "Game": {
+      "title": "Game",
+      "description": "Catalogue des jeux supportés avec tailles d'équipe et mode de report.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "shortCode": { "type": "string", "minLength": 2, "maxLength": 10, "pattern": "^[A-Z0-9]+$" },
+        "teamSizes": { "type": "array", "description": "Tailles autorisées (max 6)." },
+        "reportMode": { "type": "string", "enum": ["dual_confirm", "score_points", "placement_kills"] },
+        "active": { "type": "boolean" }
+      },
+      "required": ["name", "shortCode", "teamSizes", "reportMode", "active"]
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Tournoi configuré dans un espace avec cycle de vie complet.",
+      "type": "object",
+      "properties": {
+        "spaceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gameId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "teamSize": { "type": "integer" },
+        "format": {
+          "type": "string",
+          "enum": ["single_elim", "double_elim", "round_robin", "swiss", "gsl", "battle_royale"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "published", "registration", "checkin", "seeding", "running", "completed", "cancelled"]
+        },
+        "visibility": { "type": "string", "enum": ["public", "unlisted", "invite_only"] },
+        "minParticipants": { "type": "integer" },
+        "maxParticipants": { "type": "integer" },
+        "hasThirdPlace": { "type": "boolean" },
+        "allowSubstitutes": { "type": "boolean" },
+        "allowCoaches": { "type": "boolean" },
+        "captainConfirms": { "type": "boolean" },
+        "publicChat": { "type": "boolean" },
+        "prizeText": { "type": "string", "maxLength": 160 },
+        "checkInMinutesBefore": { "type": "integer" },
+        "lobbyTimeoutMinutes": { "type": "integer" },
+        "gameTimeoutMinutes": { "type": "integer" },
+        "autoRun": { "type": "boolean" },
+        "autoStartMatches": { "type": "boolean" },
+        "championName": { "type": "string", "maxLength": 80 },
+        "recurrence": { "type": "string", "enum": ["none", "hourly", "daily", "weekly", "monthly"] },
+        "playoffStageEnabled": { "type": "boolean" },
+        "qualifyCount": { "type": "integer" },
+        "currentStage": { "type": "string", "enum": ["main", "playoffs"] },
+        "brKillPoints": { "type": "integer" },
+        "brPlacementPoints": { "type": "array", "description": "Barème de points par rang (max 20)." },
+        "brResults": { "type": "array", "description": "Résultats Battle Royale sérialisés." },
+        "startsAtUtc": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "spaceId",
+        "gameId",
+        "ownerId",
+        "name",
+        "teamSize",
+        "format",
+        "status",
+        "visibility",
+        "minParticipants",
+        "maxParticipants",
+        "startsAtUtc",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Stage": {
+      "title": "Stage",
+      "description": "Phase d'un tournoi (ex. phase suisse suivie d'élimination directe).",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "order": { "type": "integer" },
+        "format": {
+          "type": "string",
+          "enum": ["single_elim", "double_elim", "round_robin", "swiss", "gsl", "battle_royale"]
+        },
+        "seedingMode": { "type": "string", "enum": ["competitive", "direct", "manual"] },
+        "status": { "type": "string", "enum": ["pending", "running", "completed"] }
+      },
+      "required": ["tournamentId", "name", "order", "format", "seedingMode", "status"]
+    },
+    "Participant": {
+      "title": "Participant",
+      "description": "Inscription d'un joueur ou d'une équipe à un tournoi (pré-seed, verrou, check-in).",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "status": { "type": "string", "enum": ["registered", "waitlist", "checked_in", "disqualified", "withdrawn"] },
+        "hasPreSeed": { "type": "boolean" },
+        "preSeed": { "type": "integer" },
+        "locked": { "type": "boolean" },
+        "seed": { "type": "integer" },
+        "skillRating": { "type": "integer" },
+        "checkedInAt": { "type": "string", "format": "date-time" },
+        "waitlistOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tournamentId", "userId", "displayName", "status", "hasPreSeed", "locked", "createdAt", "updatedAt"]
+    },
+    "Match": {
+      "title": "Match",
+      "description": "Rencontre officielle d'une phase avec état, score et lien vers le tour suivant.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stageId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "round": { "type": "integer" },
+        "position": { "type": "integer" },
+        "bestOf": { "type": "integer" },
+        "state": { "type": "string", "enum": ["waiting", "ready", "ongoing", "dispute", "completed", "cancelled"] },
+        "scoreA": { "type": "integer" },
+        "scoreB": { "type": "integer" },
+        "sideAId": { "type": "string", "maxLength": 128 },
+        "sideAName": { "type": "string", "maxLength": 60 },
+        "sideASeed": { "type": "integer" },
+        "sideBId": { "type": "string", "maxLength": 128 },
+        "sideBName": { "type": "string", "maxLength": 60 },
+        "sideBSeed": { "type": "integer" },
+        "winnerId": { "type": "string", "maxLength": 128 },
+        "nextMatchId": { "type": "string", "maxLength": 64 },
+        "nextMatchSlot": { "type": "string", "enum": ["A", "B"] },
+        "loserNextMatchId": { "type": "string", "maxLength": 64 },
+        "loserNextMatchSlot": { "type": "string", "enum": ["A", "B"] },
+        "isThirdPlace": { "type": "boolean" },
+        "isBye": { "type": "boolean" },
+        "disputeReason": { "type": "string", "maxLength": 240 },
+        "readyA": { "type": "boolean" },
+        "readyB": { "type": "boolean" },
+        "gameCode": { "type": "string", "maxLength": 40 },
+        "scheduledAtUtc": { "type": "string", "format": "date-time" },
+        "lobbyDeadlineUtc": { "type": "string", "format": "date-time" },
+        "autoValidateAtUtc": { "type": "string", "format": "date-time" },
+        "firstReportSide": { "type": "string", "enum": ["A", "B"] },
+        "vetoEnabled": { "type": "boolean" },
+        "vetoPool": { "type": "array", "description": "Cartes ou camps disponibles (max 15)." },
+        "vetoBans": { "type": "array", "description": "Choix bannis dans l'ordre (max 15)." },
+        "vetoTurn": { "type": "string", "enum": ["A", "B"] },
+        "vetoComplete": { "type": "boolean" },
+        "adminInterventionNeeded": { "type": "boolean" },
+        "forfeitWinnerId": { "type": "string", "maxLength": 128 },
+        "resolutionLog": { "type": "array", "description": "Journal des décisions admin (max 30)." },
+        "bracketSide": { "type": "string", "enum": ["winners", "losers", "grand_final", "group", "swiss", "round_robin"] },
+        "groupIndex": { "type": "integer" },
+        "matchRole": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tournamentId", "stageId", "round", "position", "bestOf", "state", "updatedAt"]
+    },
+    "MatchMessage": {
+      "title": "MatchMessage",
+      "description": "Message du chat privé d'un salon de match.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "authorRole": { "type": "string", "enum": ["player", "organizer", "system"] },
+        "body": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tournamentId", "matchId", "authorId", "authorName", "authorRole", "body", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Déclaration de score soumise par un joueur dans le salon de match.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "side": { "type": "string", "enum": ["A", "B"] },
+        "scoreA": { "type": "integer" },
+        "scoreB": { "type": "integer" },
+        "claimedWinnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "proofUrl": { "type": "string", "maxLength": 300 },
+        "note": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tournamentId", "matchId", "authorId", "side", "scoreA", "scoreB", "claimedWinnerId", "createdAt"]
+    },
+    "Ticket": {
+      "title": "Ticket",
+      "description": "Ticket d'assistance lié à un tournoi ou un match.",
+      "type": "object",
+      "properties": {
+        "spaceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentId": { "type": "string", "maxLength": 64 },
+        "matchId": { "type": "string", "maxLength": 64 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assigneeId": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "minLength": 4, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 8, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["spaceId", "authorId", "subject", "body", "status", "createdAt", "updatedAt"]
+    },
+    "Ladder": {
+      "title": "Ladder",
+      "description": "Classement permanent à saisons (Elo initial 1000, K = 32).",
+      "type": "object",
+      "properties": {
+        "spaceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gameId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "season": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "initialElo": { "type": "integer" },
+        "kFactor": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "historySeasons": { "type": "array", "description": "Saisons précédentes archivées." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["spaceId", "gameId", "name", "season", "initialElo", "kFactor", "status", "createdAt", "updatedAt"]
+    },
+    "LadderEntry": {
+      "title": "LadderEntry",
+      "description": "Classement individuel d'un joueur dans un ladder.",
+      "type": "object",
+      "properties": {
+        "ladderId": { "type": "string" },
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "elo": { "type": "integer" },
+        "wins": { "type": "integer" },
+        "losses": { "type": "integer" },
+        "streak": { "type": "integer" },
+        "season": { "type": "string" },
+        "peakElo": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ladderId", "userId", "displayName", "elo", "wins", "losses", "streak", "season", "peakElo", "updatedAt"]
+    },
+    "LadderMatch": {
+      "title": "LadderMatch",
+      "description": "Résultat officiel enregistré dans un ladder.",
+      "type": "object",
+      "properties": {
+        "ladderId": { "type": "string" },
+        "playerAId": { "type": "string" },
+        "playerAName": { "type": "string" },
+        "playerBId": { "type": "string" },
+        "playerBName": { "type": "string" },
+        "winner": { "type": "string", "enum": ["A", "B", "draw"] },
+        "deltaA": { "type": "integer" },
+        "deltaB": { "type": "integer" },
+        "season": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ladderId", "playerAId", "playerAName", "playerBId", "playerBName", "winner", "deltaA", "deltaB", "season", "createdAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Message envoyé depuis la page Organisateurs.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "email": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "senderName", "email", "subject", "message", "createdAt"]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Écriture comptable fictive en ajout seul (mode démonstration uniquement).",
+      "type": "object",
+      "properties": {
+        "spaceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentId": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "entryType": { "type": "string", "enum": ["prize_pool_fund", "entry_fee", "payout", "refund", "commission"] },
+        "amountCents": { "type": "integer" },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "demoOnly": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["spaceId", "userId", "entryType", "amountCents", "reason", "demoOnly", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Liste fermée des administrateurs plateforme."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Profils publics des utilisateurs sans PII."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Données privées (email, fuseau, porte-monnaie fictif)."
+    },
+    "/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/Team" },
+      "description": "Équipes de joueurs."
+    },
+    "/spaces/{spaceId}": {
+      "schema": { "$ref": "#/entities/Space" },
+      "description": "Espaces organisateurs."
+    },
+    "/spaces/{spaceId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/SpaceMember" },
+      "description": "Rôles et membres d'un espace."
+    },
+    "/spaces/{spaceId}/ledger/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntry" },
+      "description": "Registre comptable fictif en ajout seul."
+    },
+    "/games/{gameId}": {
+      "schema": { "$ref": "#/entities/Game" },
+      "description": "Jeux supportés."
+    },
+    "/tournaments/{tournamentId}": {
+      "schema": { "$ref": "#/entities/Tournament" },
+      "description": "Tournois."
+    },
+    "/tournaments/{tournamentId}/stages/{stageId}": {
+      "schema": { "$ref": "#/entities/Stage" },
+      "description": "Phases d'un tournoi."
+    },
+    "/tournaments/{tournamentId}/participants/{participantId}": {
+      "schema": { "$ref": "#/entities/Participant" },
+      "description": "Participants d'un tournoi."
+    },
+    "/tournaments/{tournamentId}/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/Match" },
+      "description": "Matchs d'un tournoi."
+    },
+    "/tournaments/{tournamentId}/matches/{matchId}/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Déclarations de score soumises pour un match."
+    },
+    "/tournaments/{tournamentId}/matches/{matchId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/MatchMessage" },
+      "description": "Messages du salon de match."
+    },
+    "/tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/Ticket" },
+      "description": "Tickets de support liés aux matchs ou tournois."
+    },
+    "/ladders/{ladderId}": {
+      "schema": { "$ref": "#/entities/Ladder" },
+      "description": "Ladders permanents."
+    },
+    "/ladders/{ladderId}/entries/{entryId}": {
+      "schema": { "$ref": "#/entities/LadderEntry" },
+      "description": "Joueurs classés dans un ladder."
+    },
+    "/ladders/{ladderId}/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/LadderMatch" },
+      "description": "Historique des rencontres d'un ladder."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Messages envoyés depuis le formulaire Organisateurs."
+    }
+  }
+}
