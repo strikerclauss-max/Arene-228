@@ -1,6 +1,7 @@
 import { AlertTriangle, CheckCircle2, Clock, Play, ShieldAlert, XCircle } from 'lucide-react';
 import type { MatchState } from '../domain/types';
-import { commonText } from '../i18n/common';
+import { useLocale } from '../i18n/LocaleContext';
+import { getUiText } from '../i18n/ui';
 
 interface StatusIndicatorProps {
   state: MatchState;
@@ -9,51 +10,39 @@ interface StatusIndicatorProps {
   dark?: boolean;
 }
 
-const STATE_CONFIG: Record<
+const STATE_STYLES: Record<
   MatchState,
-  { colorClass: string; darkColorClass: string; bgClass: string; Icon: typeof Clock; label: string }
+  { colorClass: string; bgClass: string; Icon: typeof Clock }
 > = {
   waiting: {
-    colorClass: 'text-[#4A5878]',
-    darkColorClass: 'text-white/80',
-    bgClass: 'bg-[#EEF2F9]',
+    colorClass: 'text-[#94A3B8]',
+    bgClass: 'bg-[#94A3B8]/12',
     Icon: Clock,
-    label: commonText.statusLabels.waiting,
   },
   ready: {
-    colorClass: 'text-[#101B3D]',
-    darkColorClass: 'text-[#FFC21A]',
-    bgClass: 'bg-[#FFC21A]/25',
+    colorClass: 'text-[#F5B700]',
+    bgClass: 'bg-[#F5B700]/14',
     Icon: Play,
-    label: commonText.statusLabels.ready,
   },
   ongoing: {
-    colorClass: 'text-[#2447E8]',
-    darkColorClass: 'text-[#9CB3FF]',
-    bgClass: 'bg-[#2447E8]/10',
+    colorClass: 'text-[#60A5FA]',
+    bgClass: 'bg-[#2563EB]/20',
     Icon: Play,
-    label: commonText.statusLabels.ongoing,
   },
   dispute: {
-    colorClass: 'text-[#D1293D]',
-    darkColorClass: 'text-[#FF8A98]',
-    bgClass: 'bg-[#D1293D]/10',
+    colorClass: 'text-[#FB7185]',
+    bgClass: 'bg-[#FB7185]/14',
     Icon: AlertTriangle,
-    label: commonText.statusLabels.dispute,
   },
   completed: {
-    colorClass: 'text-[#0E7C52]',
-    darkColorClass: 'text-[#6FE3B5]',
-    bgClass: 'bg-[#0E7C52]/10',
+    colorClass: 'text-[#34D399]',
+    bgClass: 'bg-[#34D399]/14',
     Icon: CheckCircle2,
-    label: commonText.statusLabels.completed,
   },
   cancelled: {
-    colorClass: 'text-[#4A5878]',
-    darkColorClass: 'text-white/70',
-    bgClass: 'bg-[#EEF2F9]',
+    colorClass: 'text-[#94A3B8]',
+    bgClass: 'bg-[#94A3B8]/12',
     Icon: XCircle,
-    label: commonText.statusLabels.cancelled,
   },
 };
 
@@ -61,19 +50,22 @@ export function StatusIndicator({
   state,
   labelOverride,
   compact = false,
-  dark = false,
 }: StatusIndicatorProps) {
-  const cfg = STATE_CONFIG[state];
-  const Icon = labelOverride === commonText.statusLabels.adminNeeded ? ShieldAlert : cfg.Icon;
+  const { locale } = useLocale();
+  const ui = getUiText(locale);
+  const cfg = STATE_STYLES[state];
+  const isAdminNeeded =
+    labelOverride === 'Intervention admin' || labelOverride === 'Admin review';
+  const Icon = isAdminNeeded ? ShieldAlert : cfg.Icon;
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap font-medium ${
-        dark ? cfg.darkColorClass : cfg.colorClass
-      } ${compact ? 'text-xs' : `${dark ? 'bg-white/10' : cfg.bgClass} px-2.5 py-1 text-xs`}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[8px] font-medium ${cfg.colorClass} ${
+        compact ? 'text-[12px]' : `${cfg.bgClass} px-2.5 py-1 text-[12px]`
+      }`}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      <span>{labelOverride ?? cfg.label}</span>
+      <span>{labelOverride ?? ui.tournaments.matchStatuses[state]}</span>
     </span>
   );
 }

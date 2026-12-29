@@ -14,6 +14,8 @@ import {
   subscribeLadderMatches,
 } from '../firebase/step5Service';
 import { rankingsText } from '../i18n/step5';
+import { useLocale } from '../i18n/LocaleContext';
+import { getUiText } from '../i18n/ui';
 
 interface RankingsViewProps {
   user: User | null;
@@ -22,6 +24,9 @@ interface RankingsViewProps {
 }
 
 export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsViewProps) {
+  const { locale } = useLocale();
+  const ui = getUiText(locale);
+
   const [ladders, setLadders] = useState<LadderDoc[]>([]);
   const [loading, setLoading] = useState(true);
   const [gameFilter, setGameFilter] = useState('all');
@@ -34,14 +39,14 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Formulaire création ladder
+  // Create ladder form
   const [showCreate, setShowCreate] = useState(false);
   const [newSpaceId, setNewSpaceId] = useState(ownedSpaces[0]?.id ?? '');
   const [newGameId, setNewGameId] = useState(GAMES_CATALOG[0].id);
   const [newName, setNewName] = useState('');
   const [newSeason, setNewSeason] = useState('Saison 1');
 
-  // Formulaire résultat Elo
+  // Elo match result form
   const [playerAId, setPlayerAId] = useState('');
   const [playerBId, setPlayerBId] = useState('');
   const [winner, setWinner] = useState<'A' | 'B' | 'draw'>('A');
@@ -53,7 +58,11 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
       const list = await listActiveLadders();
       setLadders(list);
     } catch {
-      setError('Impossible de charger les classements pour le moment.');
+      setError(
+        locale === 'en'
+          ? 'Unable to load rankings right now.'
+          : 'Impossible de charger les classements pour le moment.',
+      );
     } finally {
       setLoading(false);
     }
@@ -61,6 +70,7 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
 
   useEffect(() => {
     void loadLadders();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -83,7 +93,12 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
     const unsubEntries = subscribeLadderEntries(
       selectedLadderId,
       (rows) => setEntries(rows),
-      () => setError('Impossible de charger les joueurs de ce classement.'),
+      () =>
+        setError(
+          locale === 'en'
+            ? 'Unable to load players for this ladder.'
+            : 'Impossible de charger les joueurs de ce classement.',
+        ),
     );
     const unsubMatches = subscribeLadderMatches(
       selectedLadderId,
@@ -94,7 +109,7 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
       unsubEntries();
       unsubMatches();
     };
-  }, [selectedLadderId]);
+  }, [selectedLadderId, locale]);
 
   const seasons = useMemo(
     () => Array.from(new Set(ladders.map((l) => l.season))),
@@ -117,11 +132,19 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
     setNotice(null);
     const spaceId = newSpaceId || ownedSpaces[0]?.id;
     if (!spaceId) {
-      setError('Créez d’abord un espace dans l’onglet Espaces.');
+      setError(
+        locale === 'en'
+          ? 'Create a space first in My spaces.'
+          : 'Créez d’abord un espace dans l’onglet Espaces.',
+      );
       return;
     }
     if (newName.trim().length < 3) {
-      setError('Le nom du classement doit contenir au moins 3 caractères.');
+      setError(
+        locale === 'en'
+          ? 'Ladder name must be at least 3 characters.'
+          : 'Le nom du classement doit contenir au moins 3 caractères.',
+      );
       return;
     }
     setBusy(true);
@@ -136,9 +159,9 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
       setShowCreate(false);
       await loadLadders();
       setSelectedLadderId(id);
-      setNotice('Classement créé.');
+      setNotice(locale === 'en' ? 'Ladder created.' : 'Classement créé.');
     } catch {
-      setError('Impossible de créer ce classement.');
+      setError(locale === 'en' ? 'Unable to create ladder.' : 'Impossible de créer ce classement.');
     } finally {
       setBusy(false);
     }
@@ -162,11 +185,19 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
         await joinLadder({
           ladder: selectedLadder,
           userId: user.uid,
-          displayName: user.displayName || 'Joueur',
+          displayName: user.displayName || (locale === 'en' ? 'Player' : 'Joueur'),
         });
-        setNotice('Vous avez rejoint ce classement (Elo initial : 1000).');
+        setNotice(
+          locale === 'en'
+            ? 'You joined this ladder (initial rating: 1000 Elo).'
+            : 'Vous avez rejoint ce classement (Elo initial : 1000).',
+        );
       } catch {
-        setError('Impossible de rejoindre ce classement pour le moment.');
+        setError(
+          locale === 'en'
+            ? 'Unable to join this ladder right now.'
+            : 'Impossible de rejoindre ce classement pour le moment.',
+        );
       } finally {
         setBusy(false);
       }
@@ -178,7 +209,11 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
       const idA = playerAId || entries[0]?.id;
       const idB = playerBId || entries[1]?.id;
       if (!idA || !idB || idA === idB) {
-        setError('Sélectionnez deux joueurs différents.');
+        setError(
+          locale === 'en'
+            ? 'Select two different players.'
+            : 'Sélectionnez deux joueurs différents.',
+        );
         return;
       }
       const entryA = entries.find((e) => e.id === idA);
@@ -193,9 +228,17 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
           entryB,
           winner,
         });
-        setNotice('Résultat enregistré et classement Elo mis à jour.');
+        setNotice(
+          locale === 'en'
+            ? 'Match recorded and Elo standings updated.'
+            : 'Résultat enregistré et classement Elo mis à jour.',
+        );
       } catch {
-        setError('Impossible d’enregistrer ce résultat.');
+        setError(
+          locale === 'en'
+            ? 'Unable to record match result.'
+            : 'Impossible d’enregistrer ce résultat.',
+        );
       } finally {
         setBusy(false);
       }
@@ -204,7 +247,11 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
     const handleResetSeason = async (event: FormEvent) => {
       event.preventDefault();
       if (nextSeasonName.trim().length < 2) {
-        setError('Indiquez le nom de la nouvelle saison.');
+        setError(
+          locale === 'en'
+            ? 'Enter the name of the new season.'
+            : 'Indiquez le nom de la nouvelle saison.',
+        );
         return;
       }
       setBusy(true);
@@ -217,9 +264,17 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
         });
         setNextSeasonName('');
         await loadLadders();
-        setNotice('Saison précédente archivée et points remis à zéro.');
+        setNotice(
+          locale === 'en'
+            ? 'Previous season archived and ratings reset.'
+            : 'Saison précédente archivée et points remis à zéro.',
+        );
       } catch {
-        setError('Impossible de réinitialiser la saison.');
+        setError(
+          locale === 'en'
+            ? 'Unable to reset season.'
+            : 'Impossible de réinitialiser la saison.',
+        );
       } finally {
         setBusy(false);
       }
@@ -230,19 +285,19 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
         <button
           type="button"
           onClick={() => setSelectedLadderId(null)}
-          className="inline-flex min-h-[40px] items-center gap-2 text-sm font-semibold text-[#2447E8] hover:underline"
+          className="ui-motion inline-flex min-h-[44px] items-center gap-2 text-[14px] font-semibold text-[var(--accent-text)] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Retour aux classements</span>
+          <span>{locale === 'en' ? 'Back to rankings' : 'Retour aux classements'}</span>
         </button>
 
-        <header className="flex flex-col gap-4 border border-[#D8E0EE] bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+        <header className="flex flex-col gap-4 rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="font-display text-4xl font-bold text-[#101B3D]">
+            <h1 className="text-[28px] font-bold tracking-tight text-[var(--text-primary)]">
               {selectedLadder.name}
             </h1>
-            <p className="mt-1 text-sm text-[#4A5878]">
-              {game?.name ?? selectedLadder.gameId} · {selectedLadder.season} · Départ{' '}
+            <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
+              {game?.name ?? selectedLadder.gameId} · {selectedLadder.season} ·{' '}
               <span className="tabular-nums">{selectedLadder.initialElo}</span> Elo (K ={' '}
               <span className="tabular-nums">{selectedLadder.kFactor}</span>)
             </p>
@@ -252,76 +307,88 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
               type="button"
               disabled={busy}
               onClick={() => void handleJoin()}
-              className="min-h-[44px] shrink-0 bg-[#2447E8] px-5 text-sm font-semibold text-white hover:bg-[#1B38BF] disabled:opacity-60"
+              className="ui-motion min-h-[44px] shrink-0 rounded-[12px] bg-[var(--accent)] px-5 text-[14px] font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
             >
               {rankingsText.joinBtn}
             </button>
           ) : (
-            <span className="text-sm font-semibold text-[#0E7C52]">
+            <span className="text-[14px] font-semibold text-[#6EE7B7]">
               {rankingsText.joinedLabel} ({myEntry.elo} Elo)
             </span>
           )}
         </header>
 
-        {error && <p className="border border-[#D1293D]/40 bg-white p-3 text-sm text-[#D1293D]">{error}</p>}
-        {notice && <p className="border border-[#0E7C52]/40 bg-white p-3 text-sm text-[#0E7C52]">{notice}</p>}
+        {error && (
+          <p className="rounded-[14px] border border-[#FB7185]/40 bg-[#FB7185]/10 p-3 text-[14px] text-[#FDA4AF]">
+            {error}
+          </p>
+        )}
+        {notice && (
+          <p className="rounded-[14px] border border-[#34D399]/40 bg-[#34D399]/10 p-3 text-[14px] text-[#6EE7B7]">
+            {notice}
+          </p>
+        )}
 
         {closeOpponents.length > 0 && (
-          <section className="border border-[#D8E0EE] bg-white p-5">
-            <h2 className="font-display text-xl font-bold text-[#101B3D]">
+          <section className="rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-5">
+            <h2 className="text-[18px] font-bold text-[var(--text-primary)]">
               {rankingsText.closeOpponentsTitle}
             </h2>
             <div className="mt-3 flex flex-wrap gap-3">
               {closeOpponents.map((opp) => (
                 <div
                   key={opp.id}
-                  className="border border-[#D8E0EE] bg-[#F6F8FC] px-4 py-2 text-sm"
+                  className="rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-4 py-2 text-[14px]"
                 >
-                  <strong className="text-[#101B3D]">{opp.displayName}</strong>{' '}
-                  <span className="text-[#4A5878] tabular-nums">({opp.elo} Elo)</span>
+                  <strong className="text-[var(--text-primary)]">{opp.displayName}</strong>{' '}
+                  <span className="text-[var(--text-secondary)] tabular-nums">({opp.elo} Elo)</span>
                 </div>
               ))}
             </div>
           </section>
         )}
 
-        <section className="border border-[#D8E0EE] bg-white">
+        <section className="overflow-hidden rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)]">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[520px] border-collapse text-left text-[14px]">
               <thead>
-                <tr className="border-b border-[#D8E0EE] bg-[#F6F8FC] text-xs font-semibold uppercase tracking-wide text-[#4A5878]">
-                  <th className="px-4 py-2.5">{rankingsText.columns.rank}</th>
-                  <th className="px-4 py-2.5">{rankingsText.columns.player}</th>
-                  <th className="px-4 py-2.5 text-right">{rankingsText.columns.elo}</th>
-                  <th className="px-4 py-2.5 text-right">{rankingsText.columns.record}</th>
-                  <th className="px-4 py-2.5 text-right">{rankingsText.columns.streak}</th>
-                  <th className="px-4 py-2.5 text-right">{rankingsText.columns.peak}</th>
+                <tr className="border-b border-[var(--separator)] bg-[var(--bg-surface-secondary)] text-[12px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                  <th className="px-4 py-3">{rankingsText.columns.rank}</th>
+                  <th className="px-4 py-3">{rankingsText.columns.player}</th>
+                  <th className="px-4 py-3 text-right">{rankingsText.columns.elo}</th>
+                  <th className="px-4 py-3 text-right">{rankingsText.columns.record}</th>
+                  <th className="px-4 py-3 text-right">{rankingsText.columns.streak}</th>
+                  <th className="px-4 py-3 text-right">{rankingsText.columns.peak}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF2F9]">
+              <tbody className="divide-y divide-[var(--separator)]">
                 {entries.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="p-6 text-center text-[#4A5878]">
-                      Aucun joueur inscrit dans cette saison pour le moment.
+                    <td colSpan={6} className="p-6 text-center text-[var(--text-secondary)]">
+                      {locale === 'en'
+                        ? 'No players registered in this season yet.'
+                        : 'Aucun joueur inscrit dans cette saison pour le moment.'}
                     </td>
                   </tr>
                 ) : (
                   entries.map((e, idx) => (
-                    <tr key={e.id}>
-                      <td className="px-4 py-2.5 font-display text-lg font-bold text-[#101B3D] tabular-nums">
+                    <tr key={e.id} className="hover:bg-white/[0.02]">
+                      <td className="px-4 py-3 text-[16px] font-bold text-[var(--text-primary)] tabular-nums">
                         {idx + 1}
                       </td>
-                      <td className="px-4 py-2.5 font-semibold text-[#101B3D]">{e.displayName}</td>
-                      <td className="px-4 py-2.5 text-right font-display text-lg font-bold text-[#2447E8] tabular-nums">
+                      <td className="px-4 py-3 font-semibold text-[var(--text-primary)]">
+                        {e.displayName}
+                      </td>
+                      <td className="px-4 py-3 text-right text-[18px] font-bold text-[var(--accent-text)] tabular-nums">
                         {e.elo}
                       </td>
-                      <td className="px-4 py-2.5 text-right text-[#4A5878] tabular-nums">
+                      <td className="px-4 py-3 text-right text-[var(--text-secondary)] tabular-nums">
                         {e.wins} / {e.losses}
                       </td>
-                      <td className="px-4 py-2.5 text-right text-[#4A5878] tabular-nums">
+                      <td className="px-4 py-3 text-right text-[var(--text-secondary)] tabular-nums">
                         {e.streak > 0 ? `+${e.streak}` : e.streak}
                       </td>
-                      <td className="px-4 py-2.5 text-right text-[#4A5878] tabular-nums">
+                      <td className="px-4 py-3 text-right text-[var(--text-secondary)] tabular-nums">
                         {e.peakElo}
                       </td>
                     </tr>
@@ -336,17 +403,17 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
           <section className="grid gap-6 lg:grid-cols-2">
             <form
               onSubmit={handleRecordMatch}
-              className="space-y-3 border border-[#D8E0EE] bg-white p-5"
+              className="space-y-3 rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-5"
             >
-              <h2 className="font-display text-xl font-bold text-[#101B3D]">
+              <h2 className="text-[18px] font-bold text-[var(--text-primary)]">
                 {rankingsText.recordMatchTitle}
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 <select
-                  aria-label="Joueur A"
+                  aria-label="Player A"
                   value={playerAId || entries[0]?.id || ''}
                   onChange={(e) => setPlayerAId(e.target.value)}
-                  className="min-h-[44px] border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+                  className="min-h-[44px] rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-[14px] text-[var(--text-primary)]"
                 >
                   {entries.map((e) => (
                     <option key={e.id} value={e.id}>
@@ -355,10 +422,10 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
                   ))}
                 </select>
                 <select
-                  aria-label="Joueur B"
+                  aria-label="Player B"
                   value={playerBId || entries[1]?.id || ''}
                   onChange={(e) => setPlayerBId(e.target.value)}
-                  className="min-h-[44px] border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+                  className="min-h-[44px] rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-[14px] text-[var(--text-primary)]"
                 >
                   {entries.map((e) => (
                     <option key={e.id} value={e.id}>
@@ -368,19 +435,19 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
                 </select>
               </div>
               <select
-                aria-label="Résultat"
+                aria-label="Result"
                 value={winner}
                 onChange={(e) => setWinner(e.target.value as 'A' | 'B' | 'draw')}
-                className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+                className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-[14px] text-[var(--text-primary)]"
               >
-                <option value="A">Victoire du joueur 1</option>
-                <option value="B">Victoire du joueur 2</option>
-                <option value="draw">Match nul</option>
+                <option value="A">{locale === 'en' ? 'Player 1 wins' : 'Victoire du joueur 1'}</option>
+                <option value="B">{locale === 'en' ? 'Player 2 wins' : 'Victoire du joueur 2'}</option>
+                <option value="draw">{locale === 'en' ? 'Draw' : 'Match nul'}</option>
               </select>
               <button
                 type="submit"
                 disabled={busy}
-                className="min-h-[44px] w-full bg-[#2447E8] px-4 text-sm font-semibold text-white hover:bg-[#1B38BF] disabled:opacity-60"
+                className="ui-motion min-h-[44px] w-full rounded-[12px] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
               >
                 {rankingsText.recordBtn}
               </button>
@@ -388,9 +455,9 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
 
             <form
               onSubmit={handleResetSeason}
-              className="space-y-3 border border-[#D8E0EE] bg-white p-5"
+              className="space-y-3 rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-5"
             >
-              <h2 className="font-display text-xl font-bold text-[#101B3D]">
+              <h2 className="text-[18px] font-bold text-[var(--text-primary)]">
                 {rankingsText.resetSeasonTitle}
               </h2>
               <input
@@ -398,12 +465,12 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
                 value={nextSeasonName}
                 onChange={(e) => setNextSeasonName(e.target.value)}
                 placeholder={rankingsText.resetSeasonPlaceholder}
-                className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+                className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
               />
               <button
                 type="submit"
                 disabled={busy}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 border border-[#101B3D] bg-white px-4 text-sm font-semibold text-[#101B3D] hover:bg-[#F6F8FC] disabled:opacity-60"
+                className="ui-motion inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-4 text-[14px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent-text)] disabled:opacity-60"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 <span>{rankingsText.resetSeasonBtn}</span>
@@ -413,23 +480,23 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
         )}
 
         {matches.length > 0 && (
-          <section className="border border-[#D8E0EE] bg-white p-5">
-            <h2 className="font-display mb-3 text-xl font-bold text-[#101B3D]">
+          <section className="rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-5">
+            <h2 className="mb-3 text-[18px] font-bold text-[var(--text-primary)]">
               {rankingsText.historyTitle}
             </h2>
-            <ul className="divide-y divide-[#EEF2F9] text-sm">
+            <ul className="divide-y divide-[var(--separator)] text-[14px]">
               {matches.slice(0, 10).map((m) => (
-                <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                  <span>
-                    <strong className={m.winner === 'A' ? 'text-[#0E7C52]' : 'text-[#101B3D]'}>
+                <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                  <span className="text-[var(--text-secondary)]">
+                    <strong className={m.winner === 'A' ? 'text-[#6EE7B7]' : 'text-[var(--text-primary)]'}>
                       {m.playerAName}
                     </strong>{' '}
                     vs{' '}
-                    <strong className={m.winner === 'B' ? 'text-[#0E7C52]' : 'text-[#101B3D]'}>
+                    <strong className={m.winner === 'B' ? 'text-[#6EE7B7]' : 'text-[var(--text-primary)]'}>
                       {m.playerBName}
                     </strong>
                   </span>
-                  <span className="text-xs text-[#4A5878] tabular-nums">
+                  <span className="text-[12px] text-[var(--text-secondary)] tabular-nums">
                     {m.deltaA >= 0 ? `+${m.deltaA}` : m.deltaA} /{' '}
                     {m.deltaB >= 0 ? `+${m.deltaB}` : m.deltaB} Elo
                   </span>
@@ -440,11 +507,11 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
         )}
 
         {selectedLadder.historySeasons && selectedLadder.historySeasons.length > 0 && (
-          <section className="border border-[#D8E0EE] bg-white p-5 text-sm">
-            <h2 className="font-display mb-2 text-xl font-bold text-[#101B3D]">
+          <section className="rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-5 text-[14px]">
+            <h2 className="mb-2 text-[18px] font-bold text-[var(--text-primary)]">
               {rankingsText.archivedSeasonsLabel}
             </h2>
-            <ul className="list-disc pl-5 text-[#4A5878]">
+            <ul className="list-disc pl-5 text-[var(--text-secondary)]">
               {selectedLadder.historySeasons.map((s) => (
                 <li key={s}>{s}</li>
               ))}
@@ -457,21 +524,23 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-col gap-4 border-b border-[#D8E0EE] pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-4 border-b border-[var(--separator)] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-4xl font-bold text-[#101B3D]">
-            {rankingsText.pageTitle}
+          <h1 className="text-[32px] font-bold tracking-tight text-[var(--text-primary)]">
+            {ui.rankings.title}
           </h1>
-          <p className="mt-2 max-w-2xl text-base text-[#4A5878]">{rankingsText.subtitle}</p>
+          <p className="mt-2 max-w-2xl text-[15px] text-[var(--text-secondary)]">
+            {ui.rankings.subtitle}
+          </p>
         </div>
         {user && ownedSpaces.length > 0 && (
           <button
             type="button"
             onClick={() => setShowCreate((v) => !v)}
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 bg-[#2447E8] px-5 text-sm font-semibold text-white hover:bg-[#1B38BF]"
+            className="ui-motion inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-[12px] bg-[var(--accent)] px-5 text-[14px] font-semibold text-white hover:bg-[#1D4ED8]"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>{rankingsText.createBtn}</span>
+            <span>{ui.rankings.createBtn}</span>
           </button>
         )}
       </header>
@@ -479,17 +548,17 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
       {showCreate && ownedSpaces.length > 0 && (
         <form
           onSubmit={handleCreateLadder}
-          className="space-y-4 border border-[#D8E0EE] bg-white p-6"
+          className="space-y-4 rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-6"
         >
-          <h2 className="font-display text-2xl font-bold text-[#101B3D]">
+          <h2 className="text-[20px] font-bold text-[var(--text-primary)]">
             {rankingsText.createTitle}
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <select
-              aria-label="Espace"
+              aria-label="Space"
               value={newSpaceId || ownedSpaces[0]?.id || ''}
               onChange={(e) => setNewSpaceId(e.target.value)}
-              className="min-h-[44px] border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+              className="min-h-[44px] rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-[14px] text-[var(--text-primary)]"
             >
               {ownedSpaces.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -498,10 +567,10 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
               ))}
             </select>
             <select
-              aria-label="Jeu"
+              aria-label="Game"
               value={newGameId}
               onChange={(e) => setNewGameId(e.target.value)}
-              className="min-h-[44px] border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+              className="min-h-[44px] rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-[14px] text-[var(--text-primary)]"
             >
               {GAMES_CATALOG.map((g) => (
                 <option key={g.id} value={g.id}>
@@ -513,46 +582,46 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
               type="text"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              placeholder="Nom du ladder"
-              className="min-h-[44px] border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+              placeholder={locale === 'en' ? 'Ladder name' : 'Nom du ladder'}
+              className="min-h-[44px] rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
             />
             <input
               type="text"
               value={newSeason}
               onChange={(e) => setNewSeason(e.target.value)}
-              placeholder="Saison 1"
-              className="min-h-[44px] border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+              placeholder="Season 1"
+              className="min-h-[44px] rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
             />
           </div>
-          {error && <p className="text-sm text-[#D1293D]">{error}</p>}
+          {error && <p className="text-[13px] text-[#FDA4AF]">{error}</p>}
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setShowCreate(false)}
-              className="min-h-[44px] border border-[#D8E0EE] px-4 text-sm font-semibold"
+              className="ui-motion min-h-[44px] rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-4 text-[14px] font-semibold text-[var(--text-primary)]"
             >
-              Annuler
+              {locale === 'en' ? 'Cancel' : 'Annuler'}
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="min-h-[44px] bg-[#2447E8] px-5 text-sm font-semibold text-white hover:bg-[#1B38BF] disabled:opacity-60"
+              className="ui-motion min-h-[44px] rounded-[12px] bg-[var(--accent)] px-5 text-[14px] font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
             >
-              Créer
+              {locale === 'en' ? 'Create' : 'Créer'}
             </button>
           </div>
         </form>
       )}
 
-      {/* Filtres */}
+      {/* Filters */}
       <div className="flex flex-wrap gap-3">
         <select
-          aria-label="Filtrer par jeu"
+          aria-label="Filter by game"
           value={gameFilter}
           onChange={(e) => setGameFilter(e.target.value)}
-          className="min-h-[42px] border border-[#D8E0EE] bg-white px-3 text-sm"
+          className="min-h-[44px] rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface)] px-3 text-[14px] text-[var(--text-primary)]"
         >
-          <option value="all">{rankingsText.allGames}</option>
+          <option value="all">{ui.rankings.allGames}</option>
           {GAMES_CATALOG.map((g) => (
             <option key={g.id} value={g.id}>
               {g.name}
@@ -561,12 +630,12 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
         </select>
         {seasons.length > 0 && (
           <select
-            aria-label="Filtrer par saison"
+            aria-label="Filter by season"
             value={seasonFilter}
             onChange={(e) => setSeasonFilter(e.target.value)}
-            className="min-h-[42px] border border-[#D8E0EE] bg-white px-3 text-sm"
+            className="min-h-[44px] rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface)] px-3 text-[14px] text-[var(--text-primary)]"
           >
-            <option value="all">{rankingsText.allSeasons}</option>
+            <option value="all">{ui.rankings.allSeasons}</option>
             {seasons.map((s) => (
               <option key={s} value={s}>
                 {s}
@@ -577,30 +646,34 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
       </div>
 
       {loading ? (
-        <p className="text-sm text-[#4A5878]">Chargement…</p>
+        <p className="text-[14px] text-[var(--text-secondary)]">
+          {ui.tournaments.loading}
+        </p>
       ) : filteredLadders.length === 0 ? (
-        <section className="flex flex-col gap-4 border border-[#D8E0EE] bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+        <section className="flex flex-col gap-4 rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <Trophy className="mt-0.5 h-5 w-5 shrink-0 text-[#4A5878]" aria-hidden="true" />
+            <Trophy className="mt-0.5 h-5 w-5 shrink-0 text-[var(--gold)]" aria-hidden="true" />
             <div>
-              <h2 className="font-display text-2xl font-bold text-[#101B3D]">
-                {rankingsText.emptyTitle}
+              <h2 className="text-[20px] font-bold text-[var(--text-primary)]">
+                {ui.rankings.emptyTitle}
               </h2>
-              <p className="mt-1 text-sm text-[#4A5878]">{rankingsText.emptyDesc}</p>
+              <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
+                {ui.rankings.emptyDesc}
+              </p>
             </div>
           </div>
           {!user && (
             <button
               type="button"
               onClick={onRequireSignIn}
-              className="min-h-[44px] shrink-0 bg-[#2447E8] px-5 text-sm font-semibold text-white hover:bg-[#1B38BF]"
+              className="ui-motion min-h-[44px] shrink-0 rounded-[12px] bg-[var(--accent)] px-5 text-[14px] font-semibold text-white hover:bg-[#1D4ED8]"
             >
-              Se connecter avec Google
+              {ui.rankings.signInBtn}
             </button>
           )}
         </section>
       ) : (
-        <div className="divide-y divide-[#D8E0EE] border border-[#D8E0EE] bg-white">
+        <div className="overflow-hidden rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] divide-y divide-[var(--separator)]">
           {filteredLadders.map((l) => {
             const game = getGameById(l.gameId);
             return (
@@ -608,15 +681,19 @@ export function RankingsView({ user, ownedSpaces, onRequireSignIn }: RankingsVie
                 key={l.id}
                 type="button"
                 onClick={() => setSelectedLadderId(l.id)}
-                className="flex w-full flex-col gap-1 px-5 py-4 text-left hover:bg-[#F6F8FC] sm:flex-row sm:items-center sm:justify-between"
+                className="ui-motion flex w-full flex-col gap-1 px-5 py-4 text-left hover:bg-[var(--bg-surface-secondary)] sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
-                  <div className="font-semibold text-[#101B3D]">{l.name}</div>
-                  <div className="text-xs text-[#4A5878]">
+                  <div className="text-[15px] font-semibold text-[var(--text-primary)]">
+                    {l.name}
+                  </div>
+                  <div className="text-[12px] text-[var(--text-secondary)]">
                     {game?.name ?? l.gameId} · {l.season}
                   </div>
                 </div>
-                <span className="text-xs font-semibold text-[#2447E8]">Ouvrir le classement</span>
+                <span className="text-[13px] font-semibold text-[var(--accent-text)]">
+                  {ui.rankings.openBtn}
+                </span>
               </button>
             );
           })}

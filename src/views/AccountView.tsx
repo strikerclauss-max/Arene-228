@@ -21,6 +21,8 @@ import type {
 } from '../domain/types';
 import { validateProfileInput } from '../domain/validation';
 import { authText } from '../i18n/auth';
+import { useLocale } from '../i18n/LocaleContext';
+import { getUiText } from '../i18n/ui';
 import type { AppRoute } from '../components/AppShell';
 
 interface AccountViewProps {
@@ -29,19 +31,9 @@ interface AccountViewProps {
   onNavigate?: (route: AppRoute) => void;
 }
 
-const SHORTCUT_ITEMS: {
-  id: AppRoute;
-  label: string;
-  meta?: string;
-  Icon: typeof LayoutGrid;
-}[] = [
-  { id: 'spaces', label: 'Mes espaces', Icon: LayoutGrid },
-  { id: 'rankings', label: 'Classements', Icon: Award },
-  { id: 'organizers', label: 'Organisateurs', Icon: Users },
-  { id: 'payments', label: 'Paiements', meta: 'Bientôt disponible', Icon: CreditCard },
-];
-
 export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
+  const { locale } = useLocale();
+  const ui = getUiText(locale);
   const [authError, setAuthError] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState(false);
 
@@ -60,6 +52,18 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
   const [saving, setSaving] = useState(false);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
+
+  const shortcutItems: {
+    id: AppRoute;
+    label: string;
+    meta?: string;
+    Icon: typeof LayoutGrid;
+  }[] = [
+    { id: 'spaces', label: ui.nav.spaces, Icon: LayoutGrid },
+    { id: 'rankings', label: ui.nav.rankings, Icon: Award },
+    { id: 'organizers', label: ui.nav.organizers, Icon: Users },
+    { id: 'payments', label: ui.nav.payments, meta: ui.profile.paymentsSoon, Icon: CreditCard },
+  ];
 
   useEffect(() => {
     setAvatarFailed(false);
@@ -91,7 +95,7 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
       })
       .catch(() => {
         if (cancelled) return;
-        setProfileError(authText.saveError);
+        setProfileError(ui.profile.saveError);
       })
       .finally(() => {
         if (!cancelled) setLoadingProfile(false);
@@ -100,7 +104,7 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
     return () => {
       cancelled = true;
     };
-  }, [authReady, user]);
+  }, [authReady, user, ui.profile.saveError]);
 
   const handleGoogleSignIn = async () => {
     setAuthError(null);
@@ -153,9 +157,9 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
     try {
       await updatePublicUserProfile(user.uid, validation.sanitized);
       setPublicProfile((prev) => (prev ? { ...prev, ...validation.sanitized } : prev));
-      setSavedMessage(authText.savedSuccess);
+      setSavedMessage(ui.profile.saved);
     } catch {
-      setProfileError(authText.saveError);
+      setProfileError(ui.profile.saveError);
     } finally {
       setSaving(false);
     }
@@ -167,31 +171,31 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
     .toUpperCase();
 
   return (
-    <div className="space-y-6 lg:space-y-8">
+    <div className="mx-auto max-w-3xl space-y-6 lg:space-y-8">
       <header className="px-1">
-        <h1 className="text-[34px] font-bold leading-[1.12] tracking-[-0.02em] text-[var(--text-primary)]">
-          Profil
+        <h1 className="text-[32px] font-bold leading-[1.12] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[36px]">
+          {ui.profile.title}
         </h1>
       </header>
 
       {!authReady ? (
-        <div className="rounded-[22px] bg-[var(--bg-surface)] p-6 text-[17px] text-[var(--text-secondary)]">
-          {authText.loading}
+        <div className="rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-6 text-[15px] text-[var(--text-secondary)]">
+          {ui.profile.loading}
         </div>
       ) : !user ? (
         <div className="space-y-6">
-          <section className="rounded-[22px] bg-[var(--bg-surface)] p-6 sm:p-8">
+          <section className="rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-6 sm:p-8">
             <h2 className="text-[22px] font-bold text-[var(--text-primary)]">
-              {authText.signedOutTitle}
+              {ui.profile.signedOutTitle}
             </h2>
-            <p className="mt-2 max-w-xl text-[17px] leading-[1.45] text-[var(--text-secondary)]">
-              {authText.signedOutBody}
+            <p className="mt-2 max-w-xl text-[16px] leading-[1.5] text-[var(--text-secondary)]">
+              {ui.profile.signedOutBody}
             </p>
 
             {authError && (
               <p
                 role="alert"
-                className="mt-4 flex items-start gap-2 rounded-[14px] border border-[var(--danger)]/40 px-4 py-3 text-[15px] text-[var(--danger)]"
+                className="mt-4 flex items-start gap-2 rounded-[14px] border border-[var(--danger)]/40 px-4 py-3 text-[14px] text-[var(--danger)]"
               >
                 <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>{authError}</span>
@@ -202,9 +206,9 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
               type="button"
               disabled={signingIn}
               onClick={handleGoogleSignIn}
-              className="ui-motion mt-6 inline-flex min-h-[50px] w-full items-center justify-center rounded-[14px] bg-[#0071EC] px-6 text-[17px] font-semibold text-white hover:bg-[#005EC4] disabled:opacity-60 sm:w-auto"
+              className="ui-motion mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-[14px] bg-[var(--accent)] px-6 text-[16px] font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-60 sm:w-auto"
             >
-              {signingIn ? authText.loading : authText.signInButton}
+              {signingIn ? ui.profile.loading : ui.profile.signInBtn}
             </button>
           </section>
 
@@ -212,23 +216,26 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
             <section aria-labelledby="shortcuts-heading" className="space-y-2">
               <h2
                 id="shortcuts-heading"
-                className="px-4 text-[13px] font-medium text-[var(--text-secondary)]"
+                className="px-2 text-[13px] font-semibold text-[var(--text-secondary)]"
               >
-                Plus
+                {ui.nav.more}
               </h2>
-              <ul className="divide-y divide-[var(--separator)] overflow-hidden rounded-[22px] bg-[var(--bg-surface)]">
-                {SHORTCUT_ITEMS.map(({ id, label, meta, Icon }) => (
+              <ul className="divide-y divide-[var(--separator)] overflow-hidden rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)]">
+                {shortcutItems.map(({ id, label, meta, Icon }) => (
                   <li key={id}>
                     <button
                       type="button"
                       onClick={() => onNavigate(id)}
-                      className="ui-motion flex min-h-[52px] w-full items-center justify-between gap-4 px-5 py-3 text-left hover:bg-[var(--bg-surface-secondary)]/55"
+                      className="ui-motion flex min-h-[54px] w-full items-center justify-between gap-4 px-5 py-3 text-left hover:bg-[var(--bg-surface-secondary)]"
                     >
-                      <span className="flex items-center gap-3 text-[17px] text-[var(--text-primary)]">
-                        <Icon className="h-5 w-5 shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
+                      <span className="flex items-center gap-3 text-[16px] font-medium text-[var(--text-primary)]">
+                        <Icon
+                          className="h-5 w-5 shrink-0 text-[var(--accent-text)]"
+                          aria-hidden="true"
+                        />
                         <span>{label}</span>
                       </span>
-                      <span className="flex items-center gap-2 text-[14px] text-[var(--text-secondary)]">
+                      <span className="flex items-center gap-2 text-[13px] text-[var(--text-secondary)]">
                         {meta && <span className="hidden sm:inline">{meta}</span>}
                         <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
                       </span>
@@ -241,13 +248,12 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
         </div>
       ) : (
         <div className="space-y-6">
-          {/* En-tête identité compact */}
-          <section className="flex items-center gap-4 rounded-[22px] bg-[var(--bg-surface)] p-5 sm:p-6">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0B1E5B] text-[24px] font-bold text-white">
+          <section className="flex items-center gap-4 rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-5 sm:p-6">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--separator-strong)] bg-[#0B1E5B] text-[24px] font-bold text-white">
               {user.photoURL && !avatarFailed ? (
                 <img
                   src={user.photoURL}
-                  alt={displayName || user.displayName || 'Photo de profil'}
+                  alt={displayName || user.displayName || 'Avatar'}
                   referrerPolicy="no-referrer"
                   onError={() => setAvatarFailed(true)}
                   className="h-full w-full object-cover"
@@ -258,32 +264,31 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
             </div>
             <div className="min-w-0">
               <div className="truncate text-[20px] font-bold text-[var(--text-primary)]">
-                {displayName || user.displayName || 'Joueur'}
+                {displayName || user.displayName || 'Player'}
               </div>
-              <div className="truncate text-[15px] text-[var(--text-secondary)]">
+              <div className="truncate text-[14px] text-[var(--text-secondary)]">
                 {handle ? `@${handle.replace(/^@/, '')}` : user.email ?? ''}
               </div>
             </div>
           </section>
 
-          {/* Liste groupée éditable façon Réglages */}
           {loadingProfile ? (
-            <div className="rounded-[22px] bg-[var(--bg-surface)] p-6 text-[17px] text-[var(--text-secondary)]">
-              {authText.loading}
+            <div className="rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-6 text-[15px] text-[var(--text-secondary)]">
+              {ui.profile.loading}
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <div className="space-y-2">
-                <h2 className="px-4 text-[13px] font-medium text-[var(--text-secondary)]">
-                  {authText.publicProfileTitle}
+                <h2 className="px-2 text-[13px] font-semibold text-[var(--text-secondary)]">
+                  {ui.profile.publicTitle}
                 </h2>
-                <div className="divide-y divide-[var(--separator)] overflow-hidden rounded-[22px] bg-[var(--bg-surface)]">
-                  <div className="px-5 py-3 sm:grid sm:grid-cols-12 sm:items-center sm:gap-4">
+                <div className="divide-y divide-[var(--separator)] overflow-hidden rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)]">
+                  <div className="px-5 py-3.5 sm:grid sm:grid-cols-12 sm:items-center sm:gap-4">
                     <label
                       htmlFor="profile-displayName"
-                      className="block text-[15px] font-medium text-[var(--text-primary)] sm:col-span-4"
+                      className="block text-[14px] font-medium text-[var(--text-primary)] sm:col-span-4"
                     >
-                      {authText.fields.displayName}
+                      {ui.profile.fields.displayName}
                     </label>
                     <div className="mt-1 sm:col-span-8 sm:mt-0">
                       <input
@@ -291,7 +296,7 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
                         type="text"
                         value={displayName}
                         onChange={(e) => setDisplayName(e.target.value)}
-                        className="min-h-[44px] w-full rounded-[14px] bg-[var(--bg-canvas)] px-4 text-[17px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
+                        className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-4 text-[15px] text-[var(--text-primary)]"
                       />
                       {fieldErrors.displayName && (
                         <p className="mt-1 text-[13px] text-[var(--danger)]">
@@ -301,12 +306,12 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
                     </div>
                   </div>
 
-                  <div className="px-5 py-3 sm:grid sm:grid-cols-12 sm:items-center sm:gap-4">
+                  <div className="px-5 py-3.5 sm:grid sm:grid-cols-12 sm:items-center sm:gap-4">
                     <label
                       htmlFor="profile-handle"
-                      className="block text-[15px] font-medium text-[var(--text-primary)] sm:col-span-4"
+                      className="block text-[14px] font-medium text-[var(--text-primary)] sm:col-span-4"
                     >
-                      {authText.fields.handle}
+                      {ui.profile.fields.handle}
                     </label>
                     <div className="mt-1 sm:col-span-8 sm:mt-0">
                       <input
@@ -314,7 +319,7 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
                         type="text"
                         value={handle}
                         onChange={(e) => setHandle(e.target.value)}
-                        className="min-h-[44px] w-full rounded-[14px] bg-[var(--bg-canvas)] px-4 text-[17px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
+                        className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-4 text-[15px] text-[var(--text-primary)]"
                       />
                       {fieldErrors.handle && (
                         <p className="mt-1 text-[13px] text-[var(--danger)]">
@@ -324,19 +329,19 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
                     </div>
                   </div>
 
-                  <div className="px-5 py-3 sm:grid sm:grid-cols-12 sm:items-center sm:gap-4">
+                  <div className="px-5 py-3.5 sm:grid sm:grid-cols-12 sm:items-center sm:gap-4">
                     <label
                       htmlFor="profile-skill"
-                      className="block text-[15px] font-medium text-[var(--text-primary)] sm:col-span-4"
+                      className="block text-[14px] font-medium text-[var(--text-primary)] sm:col-span-4"
                     >
-                      {authText.fields.skillLevel}
+                      {ui.profile.fields.skillLevel}
                     </label>
                     <div className="mt-1 sm:col-span-8 sm:mt-0">
                       <select
                         id="profile-skill"
                         value={skillLevel}
                         onChange={(e) => setSkillLevel(e.target.value as SkillLevel)}
-                        className="min-h-[44px] w-full rounded-[14px] bg-[var(--bg-canvas)] px-4 text-[17px] text-[var(--text-primary)]"
+                        className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-4 text-[15px] text-[var(--text-primary)]"
                       >
                         {Object.entries(authText.skillLevels).map(([value, label]) => (
                           <option key={value} value={value}>
@@ -347,19 +352,19 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
                     </div>
                   </div>
 
-                  <div className="px-5 py-3 sm:grid sm:grid-cols-12 sm:items-center sm:gap-4">
+                  <div className="px-5 py-3.5 sm:grid sm:grid-cols-12 sm:items-center sm:gap-4">
                     <label
                       htmlFor="profile-role"
-                      className="block text-[15px] font-medium text-[var(--text-primary)] sm:col-span-4"
+                      className="block text-[14px] font-medium text-[var(--text-primary)] sm:col-span-4"
                     >
-                      {authText.fields.preferredRole}
+                      {ui.profile.fields.preferredRole}
                     </label>
                     <div className="mt-1 sm:col-span-8 sm:mt-0">
                       <select
                         id="profile-role"
                         value={preferredRole}
                         onChange={(e) => setPreferredRole(e.target.value as PreferredRole)}
-                        className="min-h-[44px] w-full rounded-[14px] bg-[var(--bg-canvas)] px-4 text-[17px] text-[var(--text-primary)]"
+                        className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-4 text-[15px] text-[var(--text-primary)]"
                       >
                         {Object.entries(authText.preferredRoles).map(([value, label]) => (
                           <option key={value} value={value}>
@@ -370,12 +375,12 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
                     </div>
                   </div>
 
-                  <div className="px-5 py-3 sm:grid sm:grid-cols-12 sm:items-center sm:gap-4">
+                  <div className="px-5 py-3.5 sm:grid sm:grid-cols-12 sm:items-center sm:gap-4">
                     <label
                       htmlFor="profile-games"
-                      className="block text-[15px] font-medium text-[var(--text-primary)] sm:col-span-4"
+                      className="block text-[14px] font-medium text-[var(--text-primary)] sm:col-span-4"
                     >
-                      Comptes de jeu
+                      {ui.profile.fields.gameAccounts}
                     </label>
                     <div className="mt-1 sm:col-span-8 sm:mt-0">
                       <input
@@ -383,8 +388,8 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
                         type="text"
                         value={rawGameAccounts}
                         onChange={(e) => setRawGameAccounts(e.target.value)}
-                        placeholder="Pseudo#1234, identifiant"
-                        className="min-h-[44px] w-full rounded-[14px] bg-[var(--bg-canvas)] px-4 text-[17px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
+                        placeholder={ui.profile.fields.gameAccountsPlaceholder}
+                        className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-4 text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
                       />
                       {fieldErrors.gameAccounts && (
                         <p className="mt-1 text-[13px] text-[var(--danger)]">
@@ -394,12 +399,12 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
                     </div>
                   </div>
 
-                  <div className="px-5 py-3 sm:grid sm:grid-cols-12 sm:items-start sm:gap-4">
+                  <div className="px-5 py-3.5 sm:grid sm:grid-cols-12 sm:items-start sm:gap-4">
                     <label
                       htmlFor="profile-bio"
-                      className="block text-[15px] font-medium text-[var(--text-primary)] sm:col-span-4 sm:pt-2.5"
+                      className="block text-[14px] font-medium text-[var(--text-primary)] sm:col-span-4 sm:pt-2.5"
                     >
-                      Présentation
+                      {ui.profile.fields.bio}
                     </label>
                     <div className="mt-1 sm:col-span-8 sm:mt-0">
                       <textarea
@@ -407,8 +412,8 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
                         rows={3}
                         value={bio}
                         onChange={(e) => setBio(e.target.value)}
-                        placeholder="Quelques mots sur votre parcours"
-                        className="w-full rounded-[14px] bg-[var(--bg-canvas)] px-4 py-3 text-[17px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
+                        placeholder={ui.profile.fields.bioPlaceholder}
+                        className="w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-4 py-3 text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
                       />
                       {fieldErrors.bio && (
                         <p className="mt-1 text-[13px] text-[var(--danger)]">{fieldErrors.bio}</p>
@@ -421,7 +426,7 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
               {profileError && (
                 <p
                   role="alert"
-                  className="flex items-center gap-2 rounded-[14px] border border-[var(--danger)]/40 bg-[var(--bg-surface)] px-4 py-3 text-[15px] text-[var(--danger)]"
+                  className="flex items-center gap-2 rounded-[14px] border border-[var(--danger)]/40 bg-[var(--bg-surface)] px-4 py-3 text-[14px] text-[var(--danger)]"
                 >
                   <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
                   <span>{profileError}</span>
@@ -431,7 +436,7 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
               {savedMessage && (
                 <p
                   role="status"
-                  className="flex items-center gap-2 rounded-[14px] border border-[var(--success)]/40 bg-[var(--bg-surface)] px-4 py-3 text-[15px] font-medium text-[var(--success)]"
+                  className="flex items-center gap-2 rounded-[14px] border border-[var(--success)]/40 bg-[var(--bg-surface)] px-4 py-3 text-[14px] font-medium text-[var(--success)]"
                 >
                   <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
                   <span>{savedMessage}</span>
@@ -441,62 +446,62 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
               <button
                 type="submit"
                 disabled={saving || !publicProfile}
-                className="ui-motion inline-flex min-h-[50px] w-full items-center justify-center rounded-[14px] bg-[#0071EC] px-8 text-[17px] font-semibold text-white hover:bg-[#005EC4] disabled:opacity-60 sm:w-auto sm:min-w-[180px]"
+                className="ui-motion inline-flex min-h-[48px] w-full items-center justify-center rounded-[14px] bg-[var(--accent)] px-8 text-[16px] font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-60 sm:w-auto sm:min-w-[180px]"
               >
-                {saving ? authText.saving : authText.saveButton}
+                {saving ? ui.profile.saving : ui.profile.saveBtn}
               </button>
             </form>
           )}
 
-          {/* Mes informations privées (liste groupée) */}
           <section className="space-y-2">
-            <h2 className="flex items-center gap-1.5 px-4 text-[13px] font-medium text-[var(--text-secondary)]">
+            <h2 className="flex items-center gap-1.5 px-2 text-[13px] font-semibold text-[var(--text-secondary)]">
               <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{authText.privateProfileTitle}</span>
+              <span>{ui.profile.privateTitle}</span>
             </h2>
-            <dl className="divide-y divide-[var(--separator)] overflow-hidden rounded-[22px] bg-[var(--bg-surface)]">
+            <dl className="divide-y divide-[var(--separator)] overflow-hidden rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)]">
               <div className="flex min-h-[52px] flex-col justify-center px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                <dt className="text-[15px] font-medium text-[var(--text-primary)]">
-                  {authText.fields.email}
+                <dt className="text-[14px] font-medium text-[var(--text-primary)]">
+                  {ui.profile.fields.email}
                 </dt>
-                <dd className="truncate text-[15px] text-[var(--text-secondary)]">
+                <dd className="truncate text-[14px] text-[var(--text-secondary)]">
                   {privateProfile?.email ?? user.email ?? '–'}
                 </dd>
               </div>
               <div className="flex min-h-[52px] flex-col justify-center px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                <dt className="text-[15px] font-medium text-[var(--text-primary)]">
-                  {authText.fields.timezone}
+                <dt className="text-[14px] font-medium text-[var(--text-primary)]">
+                  {ui.profile.fields.timezone}
                 </dt>
-                <dd className="text-[15px] text-[var(--text-secondary)] tabular-nums">
+                <dd className="text-[14px] text-[var(--text-secondary)] tabular-nums">
                   {privateProfile?.timezone ?? 'UTC'}
                 </dd>
               </div>
             </dl>
-            <p className="px-4 text-[12px] text-[var(--text-secondary)]">
-              {authText.privateProfileNotice}
+            <p className="px-2 text-[12px] text-[var(--text-secondary)]">
+              {ui.profile.privateNotice}
             </p>
           </section>
 
-          {/* Raccourcis vers les autres sections */}
           {onNavigate && (
             <section className="space-y-2">
-              <h2 className="px-4 text-[13px] font-medium text-[var(--text-secondary)]">Plus</h2>
-              <ul className="divide-y divide-[var(--separator)] overflow-hidden rounded-[22px] bg-[var(--bg-surface)]">
-                {SHORTCUT_ITEMS.map(({ id, label, meta, Icon }) => (
+              <h2 className="px-2 text-[13px] font-semibold text-[var(--text-secondary)]">
+                {ui.nav.more}
+              </h2>
+              <ul className="divide-y divide-[var(--separator)] overflow-hidden rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)]">
+                {shortcutItems.map(({ id, label, meta, Icon }) => (
                   <li key={id}>
                     <button
                       type="button"
                       onClick={() => onNavigate(id)}
-                      className="ui-motion flex min-h-[52px] w-full items-center justify-between gap-4 px-5 py-3 text-left hover:bg-[var(--bg-surface-secondary)]/55"
+                      className="ui-motion flex min-h-[54px] w-full items-center justify-between gap-4 px-5 py-3 text-left hover:bg-[var(--bg-surface-secondary)]"
                     >
-                      <span className="flex items-center gap-3 text-[17px] text-[var(--text-primary)]">
+                      <span className="flex items-center gap-3 text-[16px] font-medium text-[var(--text-primary)]">
                         <Icon
-                          className="h-5 w-5 shrink-0 text-[var(--text-secondary)]"
+                          className="h-5 w-5 shrink-0 text-[var(--accent-text)]"
                           aria-hidden="true"
                         />
                         <span>{label}</span>
                       </span>
-                      <span className="flex items-center gap-2 text-[14px] text-[var(--text-secondary)]">
+                      <span className="flex items-center gap-2 text-[13px] text-[var(--text-secondary)]">
                         {meta && <span className="hidden sm:inline">{meta}</span>}
                         <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
                       </span>
@@ -507,15 +512,14 @@ export function AccountView({ authReady, user, onNavigate }: AccountViewProps) {
             </section>
           )}
 
-          {/* Session / Déconnexion */}
-          <section className="overflow-hidden rounded-[22px] bg-[var(--bg-surface)]">
+          <section className="overflow-hidden rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)]">
             <button
               type="button"
               onClick={handleSignOut}
-              className="ui-motion flex min-h-[52px] w-full items-center justify-center gap-2 px-5 py-3 text-[17px] font-medium text-[var(--danger)] hover:bg-[var(--bg-surface-secondary)]/55"
+              className="ui-motion flex min-h-[52px] w-full items-center justify-center gap-2 px-5 py-3 text-[16px] font-semibold text-[var(--danger)] hover:bg-[var(--bg-surface-secondary)]"
             >
               <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span>{authText.signOutButton}</span>
+              <span>{ui.profile.signOutBtn}</span>
             </button>
           </section>
         </div>

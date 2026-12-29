@@ -505,23 +505,23 @@ export function MatchRoomModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="match-room-title"
-      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-[#101B3D]/65 p-0 sm:items-start sm:p-4 sm:py-8"
+      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/75 backdrop-blur-sm p-0 sm:items-start sm:p-4 sm:py-8"
       onClick={onClose}
     >
       <div
-        className="max-h-[94vh] w-full max-w-4xl overflow-y-auto border border-[#D8E0EE] bg-[#F6F8FC] text-[#101B3D]"
+        className="max-h-[94vh] w-full max-w-4xl overflow-y-auto rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] text-[var(--text-primary)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* En-tête */}
-        <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[#D8E0EE] bg-white px-5 py-3.5">
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[var(--separator)] bg-[var(--bg-surface)] px-5 py-3.5">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
               <h2 id="match-room-title" className="font-display text-2xl font-bold leading-none">
                 {matchRoomText.title} · {matchLabel}
               </h2>
-              <StatusIndicator state={match.state} />
+              <StatusIndicator state={match.state} dark />
             </div>
-            <div className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-[#4A5878]">
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-[var(--text-secondary)]">
               <span className="tabular-nums">Bo{match.bestOf}</span>
               {match.scheduledAtUtc && (
                 <span className="inline-flex items-center gap-1">
@@ -530,7 +530,7 @@ export function MatchRoomModal({
                 </span>
               )}
               {lobbyRemainingMs !== null && match.state === 'ready' && (
-                <span className="inline-flex items-center gap-1 font-semibold text-[#101B3D] tabular-nums">
+                <span className="inline-flex items-center gap-1 font-semibold text-[var(--text-primary)] tabular-nums">
                   <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
                     {lobbyRemainingMs > 0
@@ -546,14 +546,14 @@ export function MatchRoomModal({
             type="button"
             onClick={onClose}
             aria-label={matchRoomText.close}
-            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center border border-[#D8E0EE] bg-white hover:border-[#101B3D]"
+            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] hover:border-[var(--separator)]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </header>
 
         {/* Bandeau tableau de stade */}
-        <section className="grid grid-cols-11 items-center bg-[#101B3D] px-5 py-5 text-white">
+        <section className="grid grid-cols-11 items-center bg-[#0B1E5B] px-5 py-5 text-white">
           <div className="col-span-4 min-w-0">
             <div className="text-xs text-white/70">
               Camp A{match.sideASeed ? ` · #${match.sideASeed}` : ''}
@@ -589,7 +589,7 @@ export function MatchRoomModal({
           {match.adminInterventionNeeded && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 border border-[#D1293D] bg-[#D1293D]/8 px-4 py-3 text-sm text-[#D1293D]"
+              className="flex items-start gap-2.5 border border-[#FB7185]/50 bg-[#FB7185]/12 px-4 py-3 text-sm text-[#FDA4AF]"
             >
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
@@ -601,7 +601,7 @@ export function MatchRoomModal({
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2 border border-[#D1293D]/40 bg-white px-4 py-3 text-sm text-[#D1293D]"
+              className="flex items-start gap-2 border border-[#FB7185]/40 bg-[var(--bg-surface)] px-4 py-3 text-sm text-[#FDA4AF]"
             >
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{error}</span>
@@ -610,9 +610,9 @@ export function MatchRoomModal({
           {notice && (
             <div
               role="status"
-              className="flex items-start gap-2 border border-[#0E7C52]/40 bg-[#0E7C52]/8 px-4 py-3 text-sm text-[#101B3D]"
+              className="flex items-start gap-2 border border-[#34D399]/40 bg-[#34D399]/10 px-4 py-3 text-sm text-[var(--text-primary)]"
             >
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0E7C52]" aria-hidden="true" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#6EE7B7]" aria-hidden="true" />
               <span>{notice}</span>
             </div>
           )}
@@ -621,11 +621,11 @@ export function MatchRoomModal({
             {/* Colonne principale */}
             <div className="space-y-5 lg:col-span-7">
               {/* Présence & code de partie */}
-              <section className="space-y-4 border border-[#D8E0EE] bg-white p-5">
+              <section className="space-y-4 rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] p-5">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h3 className="font-display text-xl font-bold">{matchRoomText.readySection}</h3>
-                    <p className="text-xs text-[#4A5878]">
+                    <p className="text-xs text-[var(--text-secondary)]">
                       {match.readyA && match.readyB
                         ? matchRoomText.bothReadyNote
                         : matchRoomText.waitingOpponentReady}
@@ -636,7 +636,7 @@ export function MatchRoomModal({
                       type="button"
                       disabled={busy || (actorSide === 'A' ? Boolean(match.readyA) : Boolean(match.readyB))}
                       onClick={() => void handleReady()}
-                      className="min-h-[44px] shrink-0 bg-[#0E7C52] px-5 text-sm font-semibold text-white hover:bg-[#0b6341] disabled:opacity-60"
+                      className="min-h-[44px] shrink-0 bg-[#059669] px-5 text-sm font-semibold text-white hover:bg-[#047857] disabled:opacity-60"
                     >
                       {(actorSide === 'A' ? match.readyA : match.readyB)
                         ? matchRoomText.readyConfirmed
@@ -649,8 +649,8 @@ export function MatchRoomModal({
                   lobbyCheck.expired &&
                   match.state === 'ready' &&
                   (!match.readyA || !match.readyB) && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF2F9] pt-3">
-                      <span className="text-xs font-medium text-[#D1293D]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--separator)] pt-3">
+                      <span className="text-xs font-medium text-[#FDA4AF]">
                         {lobbyCheck.outcome?.status === 'admin_needed'
                           ? matchRoomText.adminDoubleAbsent
                           : lobbyCheck.outcome?.status === 'forfeit'
@@ -661,7 +661,7 @@ export function MatchRoomModal({
                         type="button"
                         disabled={busy}
                         onClick={() => void handleApplyLobbyTimeout()}
-                        className="min-h-[38px] bg-[#D1293D] px-3.5 text-xs font-semibold text-white"
+                        className="min-h-[38px] bg-[#E11D48] px-3.5 text-xs font-semibold text-white"
                       >
                         {matchRoomText.applyLobbyTimeout}
                       </button>
@@ -669,8 +669,8 @@ export function MatchRoomModal({
                   )}
 
                 {/* Code de partie */}
-                <div className="border-t border-[#EEF2F9] pt-4">
-                  <div className="mb-1.5 text-xs font-medium text-[#4A5878]">
+                <div className="border-t border-[var(--separator)] pt-4">
+                  <div className="mb-1.5 text-xs font-medium text-[var(--text-secondary)]">
                     {matchRoomText.gameCodeLabel}
                   </div>
                   {canEditCode ? (
@@ -681,12 +681,12 @@ export function MatchRoomModal({
                         onChange={(e) => setGameCodeDraft(e.target.value)}
                         placeholder={matchRoomText.gameCodePlaceholder}
                         maxLength={40}
-                        className="min-h-[42px] flex-1 border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm font-semibold tracking-wide"
+                        className="min-h-[42px] flex-1 rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm font-semibold tracking-wide"
                       />
                       <button
                         type="submit"
                         disabled={busy}
-                        className="min-h-[42px] bg-[#2447E8] px-4 text-xs font-semibold text-white hover:bg-[#1B38BF]"
+                        className="min-h-[42px] bg-[var(--accent)] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
                       >
                         {matchRoomText.gameCodeSave}
                       </button>
@@ -694,10 +694,10 @@ export function MatchRoomModal({
                         <button
                           type="button"
                           onClick={() => void handleCopyCode()}
-                          className="inline-flex min-h-[42px] items-center gap-1.5 border border-[#D8E0EE] px-3 text-xs font-semibold"
+                          className="inline-flex min-h-[42px] items-center gap-1.5 border border-[var(--separator)] px-3 text-xs font-semibold"
                         >
                           {copiedCode ? (
-                            <Check className="h-3.5 w-3.5 text-[#0E7C52]" aria-hidden="true" />
+                            <Check className="h-3.5 w-3.5 text-[#6EE7B7]" aria-hidden="true" />
                           ) : (
                             <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                           )}
@@ -706,17 +706,17 @@ export function MatchRoomModal({
                       )}
                     </form>
                   ) : match.gameCode ? (
-                    <div className="flex items-center justify-between gap-2 bg-[#F6F8FC] px-3 py-2">
+                    <div className="flex items-center justify-between gap-2 bg-[var(--bg-surface-secondary)] px-3 py-2">
                       <span className="font-display text-xl font-bold tracking-wide">
                         {match.gameCode}
                       </span>
                       <button
                         type="button"
                         onClick={() => void handleCopyCode()}
-                        className="inline-flex min-h-[36px] items-center gap-1.5 border border-[#D8E0EE] bg-white px-3 text-xs font-semibold"
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] px-3 text-xs font-semibold"
                       >
                         {copiedCode ? (
-                          <Check className="h-3.5 w-3.5 text-[#0E7C52]" aria-hidden="true" />
+                          <Check className="h-3.5 w-3.5 text-[#6EE7B7]" aria-hidden="true" />
                         ) : (
                           <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                         )}
@@ -724,19 +724,19 @@ export function MatchRoomModal({
                       </button>
                     </div>
                   ) : (
-                    <p className="text-xs text-[#4A5878]">{matchRoomText.gameCodeEmpty}</p>
+                    <p className="text-xs text-[var(--text-secondary)]">{matchRoomText.gameCodeEmpty}</p>
                   )}
                 </div>
               </section>
 
               {/* Veto */}
               {(match.vetoEnabled || isOwner) && match.state !== 'completed' && (
-                <section className="space-y-3 border border-[#D8E0EE] bg-white p-5">
+                <section className="space-y-3 rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] p-5">
                   <h3 className="font-display text-xl font-bold">{matchRoomText.vetoTitle}</h3>
 
                   {!match.vetoEnabled && isOwner ? (
                     <div className="space-y-2.5">
-                      <label htmlFor="veto-pool" className="block text-xs text-[#4A5878]">
+                      <label htmlFor="veto-pool" className="block text-xs text-[var(--text-secondary)]">
                         {matchRoomText.vetoPoolLabel}
                       </label>
                       <textarea
@@ -744,31 +744,31 @@ export function MatchRoomModal({
                         rows={4}
                         value={vetoDraft}
                         onChange={(e) => setVetoDraft(e.target.value)}
-                        className="w-full border border-[#D8E0EE] bg-[#F6F8FC] p-2.5 text-sm"
+                        className="w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] p-2.5 text-sm"
                       />
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() => void handleConfigureVeto()}
-                        className="min-h-[40px] border border-[#101B3D]/25 bg-white px-4 text-xs font-semibold hover:border-[#101B3D]"
+                        className="min-h-[40px] rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] px-4 text-xs font-semibold hover:border-[var(--separator)]"
                       >
                         {matchRoomText.vetoStartBtn}
                       </button>
                     </div>
                   ) : (
                     <div className="space-y-3">
-                      <p className="text-xs text-[#4A5878]">
+                      <p className="text-xs text-[var(--text-secondary)]">
                         {match.vetoComplete ? (
                           <>
                             {matchRoomText.vetoDoneLabel}{' '}
-                            <strong className="text-[#101B3D]">
+                            <strong className="text-[var(--text-primary)]">
                               {vetoRemaining[0] ?? '—'}
                             </strong>
                           </>
                         ) : (
                           <>
                             {matchRoomText.vetoTurnLabel}{' '}
-                            <strong className="text-[#101B3D]">
+                            <strong className="text-[var(--text-primary)]">
                               {match.vetoTurn === 'B'
                                 ? match.sideBName ?? 'Camp B'
                                 : match.sideAName ?? 'Camp A'}
@@ -794,12 +794,12 @@ export function MatchRoomModal({
                               onClick={() => void handleVetoBan(item)}
                               className={`inline-flex min-h-[38px] items-center gap-1.5 border px-3 text-xs font-semibold ${
                                 isFinalPick
-                                  ? 'border-[#0E7C52] bg-[#0E7C52]/10 text-[#0E7C52]'
+                                  ? 'border-[#34D399]/60 bg-[#34D399]/12 text-[#6EE7B7]'
                                   : isBanned
-                                    ? 'border-[#D8E0EE] bg-[#EEF2F9] text-[#4A5878] line-through'
+                                    ? 'border-[var(--separator)] bg-[var(--bg-surface-secondary)] text-[var(--text-secondary)] line-through'
                                     : canBan
-                                      ? 'border-[#2447E8] bg-white text-[#2447E8] hover:bg-[#2447E8]/5'
-                                      : 'border-[#D8E0EE] bg-white text-[#101B3D]'
+                                      ? 'border-[var(--accent-text)] bg-[var(--bg-surface)] text-[var(--accent-text)] hover:bg-[var(--accent)]/5'
+                                      : 'border-[var(--separator)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
                               }`}
                             >
                               {isBanned && <Ban className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -814,16 +814,16 @@ export function MatchRoomModal({
               )}
 
               {/* Déclaration de résultat */}
-              <section className="space-y-4 border border-[#D8E0EE] bg-white p-5">
+              <section className="space-y-4 rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] p-5">
                 <div>
                   <h3 className="font-display text-xl font-bold">{matchRoomText.reportTitle}</h3>
-                  <p className="text-xs text-[#4A5878]">{matchRoomText.reportSubtitle}</p>
+                  <p className="text-xs text-[var(--text-secondary)]">{matchRoomText.reportSubtitle}</p>
                 </div>
 
                 {/* État de réconciliation */}
                 {reportOutcome.kind === 'awaiting_opponent' && (
-                  <div className="flex items-center justify-between gap-3 border border-[#FFC21A] bg-[#FFC21A]/15 px-3.5 py-2.5 text-xs">
-                    <span className="font-semibold text-[#101B3D]">
+                  <div className="flex items-center justify-between gap-3 border border-[#F5B700]/50 bg-[#F5B700]/15 px-3.5 py-2.5 text-xs">
+                    <span className="font-semibold text-[var(--text-primary)]">
                       {matchRoomText.reportAwaitingTitle} (camp {reportOutcome.submittedBy})
                     </span>
                     <span className="font-display text-lg font-bold tabular-nums">
@@ -833,8 +833,8 @@ export function MatchRoomModal({
                 )}
 
                 {reportOutcome.kind === 'auto_validate_ready' && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 border border-[#FFC21A] bg-[#FFC21A]/20 px-3.5 py-2.5 text-xs">
-                    <span className="font-semibold text-[#101B3D]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border border-[#F5B700]/50 bg-[#F5B700]/20 px-3.5 py-2.5 text-xs">
+                    <span className="font-semibold text-[var(--text-primary)]">
                       {matchRoomText.reportAutoValidateReady} ({reportOutcome.report.scoreA}–{reportOutcome.report.scoreB})
                     </span>
                     {isOwner && (
@@ -849,7 +849,7 @@ export function MatchRoomModal({
                             `Validation automatique après délai de 10 min (${reportOutcome.report.scoreA}-${reportOutcome.report.scoreB}).`,
                           )
                         }
-                        className="min-h-[36px] bg-[#101B3D] px-3 text-xs font-semibold text-white"
+                        className="min-h-[36px] bg-[#0B1E5B] px-3 text-xs font-semibold text-white"
                       >
                         {matchRoomText.reportApplyAuto}
                       </button>
@@ -858,8 +858,8 @@ export function MatchRoomModal({
                 )}
 
                 {reportOutcome.kind === 'validated' && match.state !== 'completed' && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 border border-[#0E7C52] bg-[#0E7C52]/10 px-3.5 py-2.5 text-xs">
-                    <span className="font-semibold text-[#0E7C52]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border border-[#34D399]/60 bg-[#34D399]/12 px-3.5 py-2.5 text-xs">
+                    <span className="font-semibold text-[#6EE7B7]">
                       {matchRoomText.reportMatchedTitle} ({reportOutcome.scoreA}–{reportOutcome.scoreB})
                     </span>
                     {isOwner && (
@@ -874,7 +874,7 @@ export function MatchRoomModal({
                             `Déclarations concordantes validées (${reportOutcome.scoreA}-${reportOutcome.scoreB}).`,
                           )
                         }
-                        className="min-h-[36px] bg-[#0E7C52] px-3 text-xs font-semibold text-white"
+                        className="min-h-[36px] bg-[#059669] px-3 text-xs font-semibold text-white"
                       >
                         {matchRoomText.reportApplyValidated}
                       </button>
@@ -883,13 +883,13 @@ export function MatchRoomModal({
                 )}
 
                 {reportOutcome.kind === 'dispute' && (
-                  <div className="border border-[#D1293D] bg-[#D1293D]/8 px-3.5 py-2.5 text-xs font-semibold text-[#D1293D]">
+                  <div className="border border-[#FB7185]/50 bg-[#FB7185]/12 px-3.5 py-2.5 text-xs font-semibold text-[#FDA4AF]">
                     {matchRoomText.reportDisputeTitle} — {reportOutcome.reason}
                   </div>
                 )}
 
                 {canReport && (
-                  <form onSubmit={handleSubmitReport} className="space-y-3 border-t border-[#EEF2F9] pt-4">
+                  <form onSubmit={handleSubmitReport} className="space-y-3 border-t border-[var(--separator)] pt-4">
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label htmlFor="mr-score-a" className="mb-1 block text-xs font-medium">
@@ -902,7 +902,7 @@ export function MatchRoomModal({
                           step={1}
                           value={repScoreA}
                           onChange={(e) => setRepScoreA(e.target.value)}
-                          className="font-display min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-xl font-bold tabular-nums"
+                          className="font-display min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-xl font-bold tabular-nums"
                         />
                       </div>
                       <div>
@@ -916,7 +916,7 @@ export function MatchRoomModal({
                           step={1}
                           value={repScoreB}
                           onChange={(e) => setRepScoreB(e.target.value)}
-                          className="font-display min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-xl font-bold tabular-nums"
+                          className="font-display min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-xl font-bold tabular-nums"
                         />
                       </div>
                     </div>
@@ -930,8 +930,8 @@ export function MatchRoomModal({
                           key={side.id}
                           className={`flex min-h-[42px] cursor-pointer items-center gap-2 border px-3 text-xs font-semibold ${
                             repWinner === side.id
-                              ? 'border-[#0E7C52] bg-[#0E7C52]/8'
-                              : 'border-[#D8E0EE]'
+                              ? 'border-[#34D399]/60 bg-[#34D399]/10'
+                              : 'border-[var(--separator)]'
                           }`}
                         >
                           <input
@@ -939,7 +939,7 @@ export function MatchRoomModal({
                             name="mrWinner"
                             checked={repWinner === side.id}
                             onChange={() => setRepWinner(side.id)}
-                            className="h-4 w-4 accent-[#0E7C52]"
+                            className="h-4 w-4 accent-[#10B981]"
                           />
                           <span className="truncate">{side.name}</span>
                         </label>
@@ -951,7 +951,7 @@ export function MatchRoomModal({
                       value={repProof}
                       onChange={(e) => setRepProof(e.target.value)}
                       placeholder={matchRoomText.reportProofLabel}
-                      className="min-h-[42px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-xs"
+                      className="min-h-[42px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-xs"
                     />
                     <input
                       type="text"
@@ -959,12 +959,12 @@ export function MatchRoomModal({
                       onChange={(e) => setRepNote(e.target.value)}
                       placeholder={matchRoomText.reportNoteLabel}
                       maxLength={300}
-                      className="min-h-[42px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-xs"
+                      className="min-h-[42px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-xs"
                     />
                     <button
                       type="submit"
                       disabled={busy}
-                      className="min-h-[44px] w-full bg-[#2447E8] px-4 text-sm font-semibold text-white hover:bg-[#1B38BF] disabled:opacity-60"
+                      className="min-h-[44px] w-full bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
                     >
                       {busy ? matchRoomText.reportSubmitting : matchRoomText.reportSubmit}
                     </button>
@@ -972,15 +972,15 @@ export function MatchRoomModal({
                 )}
 
                 {reports.length > 0 && (
-                  <div className="space-y-2 border-t border-[#EEF2F9] pt-3">
-                    <div className="text-xs font-medium text-[#4A5878]">
+                  <div className="space-y-2 border-t border-[var(--separator)] pt-3">
+                    <div className="text-xs font-medium text-[var(--text-secondary)]">
                       {matchRoomText.reportSubmittedList}
                     </div>
                     <ul className="space-y-1.5 text-xs">
                       {reports.map((r) => (
                         <li
                           key={r.id}
-                          className="flex flex-wrap items-center justify-between gap-2 bg-[#F6F8FC] px-3 py-2"
+                          className="flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-surface-secondary)] px-3 py-2"
                         >
                           <span className="font-semibold tabular-nums">
                             Camp {r.side} : {r.scoreA} – {r.scoreB}
@@ -991,12 +991,12 @@ export function MatchRoomModal({
                                 href={r.proofUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="font-semibold text-[#2447E8] hover:underline"
+                                className="font-semibold text-[var(--accent-text)] hover:underline"
                               >
                                 Voir la preuve
                               </a>
                             )}
-                            {r.note && <span className="text-[#4A5878]">{r.note}</span>}
+                            {r.note && <span className="text-[var(--text-secondary)]">{r.note}</span>}
                           </div>
                         </li>
                       ))}
@@ -1007,13 +1007,13 @@ export function MatchRoomModal({
 
               {/* Outils organisateur */}
               {isOwner && match.sideAId && match.sideBId && (
-                <section className="space-y-4 border border-[#101B3D]/25 bg-white p-5">
+                <section className="space-y-4 rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] p-5">
                   <h3 className="font-display text-xl font-bold">
                     {matchRoomText.adminToolsTitle}
                   </h3>
 
                   {nextMatchAlreadyStarted && (
-                    <p className="border border-[#FFC21A] bg-[#FFC21A]/15 px-3 py-2 text-xs">
+                    <p className="border border-[#F5B700]/50 bg-[#F5B700]/15 px-3 py-2 text-xs">
                       Attention : le tour suivant a déjà commencé. Corriger ce résultat mettra à jour son adversaire.
                     </p>
                   )}
@@ -1047,7 +1047,7 @@ export function MatchRoomModal({
                         aria-label={`Score officiel ${match.sideAName ?? 'A'}`}
                         value={adminScoreA}
                         onChange={(e) => setAdminScoreA(e.target.value)}
-                        className="font-display min-h-[44px] border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-xl font-bold tabular-nums"
+                        className="font-display min-h-[44px] rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-xl font-bold tabular-nums"
                       />
                       <input
                         type="number"
@@ -1056,7 +1056,7 @@ export function MatchRoomModal({
                         aria-label={`Score officiel ${match.sideBName ?? 'B'}`}
                         value={adminScoreB}
                         onChange={(e) => setAdminScoreB(e.target.value)}
-                        className="font-display min-h-[44px] border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-xl font-bold tabular-nums"
+                        className="font-display min-h-[44px] rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-xl font-bold tabular-nums"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-2">
@@ -1068,8 +1068,8 @@ export function MatchRoomModal({
                           key={side.id}
                           className={`flex min-h-[40px] cursor-pointer items-center gap-2 border px-3 text-xs font-semibold ${
                             adminWinner === side.id
-                              ? 'border-[#0E7C52] bg-[#0E7C52]/8'
-                              : 'border-[#D8E0EE]'
+                              ? 'border-[#34D399]/60 bg-[#34D399]/10'
+                              : 'border-[var(--separator)]'
                           }`}
                         >
                           <input
@@ -1077,7 +1077,7 @@ export function MatchRoomModal({
                             name="adminWinner"
                             checked={adminWinner === side.id}
                             onChange={() => setAdminWinner(side.id)}
-                            className="h-4 w-4 accent-[#0E7C52]"
+                            className="h-4 w-4 accent-[#10B981]"
                           />
                           <span className="truncate">{side.name}</span>
                         </label>
@@ -1088,18 +1088,18 @@ export function MatchRoomModal({
                       value={adminNote}
                       onChange={(e) => setAdminNote(e.target.value)}
                       placeholder={matchRoomText.adminDisputeNotePlaceholder}
-                      className="min-h-[40px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-xs"
+                      className="min-h-[40px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-xs"
                     />
                     <button
                       type="submit"
                       disabled={busy}
-                      className="min-h-[42px] bg-[#101B3D] px-4 text-xs font-semibold text-white hover:bg-[#1a2b5c]"
+                      className="min-h-[42px] bg-[#0B1E5B] px-4 text-xs font-semibold text-white hover:bg-[#152d7a]"
                     >
                       {matchRoomText.adminResolveDispute}
                     </button>
                   </form>
 
-                  <div className="grid gap-2 border-t border-[#EEF2F9] pt-3 sm:grid-cols-2">
+                  <div className="grid gap-2 border-t border-[var(--separator)] pt-3 sm:grid-cols-2">
                     <button
                       type="button"
                       disabled={busy}
@@ -1112,7 +1112,7 @@ export function MatchRoomModal({
                           match.sideBId!,
                         )
                       }
-                      className="min-h-[38px] border border-[#D1293D]/40 px-3 text-xs font-semibold text-[#D1293D] hover:bg-[#D1293D]/5"
+                      className="min-h-[38px] border border-[#FB7185]/40 px-3 text-xs font-semibold text-[#FDA4AF] hover:bg-[#FB7185]/10"
                     >
                       {matchRoomText.adminForfeitA}
                     </button>
@@ -1128,7 +1128,7 @@ export function MatchRoomModal({
                           match.sideAId!,
                         )
                       }
-                      className="min-h-[38px] border border-[#D1293D]/40 px-3 text-xs font-semibold text-[#D1293D] hover:bg-[#D1293D]/5"
+                      className="min-h-[38px] border border-[#FB7185]/40 px-3 text-xs font-semibold text-[#FDA4AF] hover:bg-[#FB7185]/10"
                     >
                       {matchRoomText.adminForfeitB}
                     </button>
@@ -1136,7 +1136,7 @@ export function MatchRoomModal({
                       type="button"
                       disabled={busy}
                       onClick={() => void handleDisqualify('A')}
-                      className="inline-flex min-h-[38px] items-center justify-center gap-1.5 border border-[#D1293D]/40 px-3 text-xs font-semibold text-[#D1293D]"
+                      className="inline-flex min-h-[38px] items-center justify-center gap-1.5 border border-[#FB7185]/40 px-3 text-xs font-semibold text-[#FDA4AF]"
                     >
                       <UserX className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{matchRoomText.adminDisqualifyA}</span>
@@ -1145,7 +1145,7 @@ export function MatchRoomModal({
                       type="button"
                       disabled={busy}
                       onClick={() => void handleDisqualify('B')}
-                      className="inline-flex min-h-[38px] items-center justify-center gap-1.5 border border-[#D1293D]/40 px-3 text-xs font-semibold text-[#D1293D]"
+                      className="inline-flex min-h-[38px] items-center justify-center gap-1.5 border border-[#FB7185]/40 px-3 text-xs font-semibold text-[#FDA4AF]"
                     >
                       <UserX className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{matchRoomText.adminDisqualifyB}</span>
@@ -1153,10 +1153,10 @@ export function MatchRoomModal({
                   </div>
 
                   {match.state !== 'completed' && (
-                    <div className="space-y-3 border-t border-[#EEF2F9] pt-3">
+                    <div className="space-y-3 border-t border-[var(--separator)] pt-3">
                       <form onSubmit={handleReschedule} className="flex flex-wrap items-end gap-2">
                         <div className="flex-1">
-                          <label htmlFor="mr-reschedule" className="mb-1 block text-xs text-[#4A5878]">
+                          <label htmlFor="mr-reschedule" className="mb-1 block text-xs text-[var(--text-secondary)]">
                             {matchRoomText.adminRescheduleLabel}
                           </label>
                           <input
@@ -1164,13 +1164,13 @@ export function MatchRoomModal({
                             type="datetime-local"
                             value={rescheduleInput}
                             onChange={(e) => setRescheduleInput(e.target.value)}
-                            className="min-h-[40px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-xs"
+                            className="min-h-[40px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-xs"
                           />
                         </div>
                         <button
                           type="submit"
                           disabled={busy}
-                          className="min-h-[40px] border border-[#101B3D]/25 px-3 text-xs font-semibold"
+                          className="min-h-[40px] border border-[var(--separator)] px-3 text-xs font-semibold"
                         >
                           {matchRoomText.adminRescheduleSave}
                         </button>
@@ -1179,7 +1179,7 @@ export function MatchRoomModal({
                         type="button"
                         disabled={busy}
                         onClick={() => void handleSwap()}
-                        className="min-h-[38px] border border-[#D8E0EE] px-3 text-xs font-semibold text-[#4A5878] hover:border-[#101B3D] hover:text-[#101B3D]"
+                        className="min-h-[38px] border border-[var(--separator)] px-3 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--separator)] hover:text-[var(--text-primary)]"
                       >
                         {matchRoomText.adminSwapSides}
                       </button>
@@ -1192,26 +1192,26 @@ export function MatchRoomModal({
             {/* Colonne latérale : Chat, Appeler un admin, Journal */}
             <div className="space-y-5 lg:col-span-5">
               {/* Chat */}
-              <section className="flex flex-col border border-[#D8E0EE] bg-white">
-                <div className="flex items-center gap-2 border-b border-[#D8E0EE] px-4 py-3">
-                  <MessageSquare className="h-4 w-4 text-[#4A5878]" aria-hidden="true" />
+              <section className="flex flex-col rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)]">
+                <div className="flex items-center gap-2 border-b border-[var(--separator)] px-4 py-3">
+                  <MessageSquare className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
                   <h3 className="font-display text-xl font-bold">{matchRoomText.chatTitle}</h3>
                 </div>
 
                 {!canAccessPrivateFeeds ? (
-                  <p className="p-4 text-xs text-[#4A5878]">
+                  <p className="p-4 text-xs text-[var(--text-secondary)]">
                     La discussion est réservée aux joueurs de cette rencontre et à l’organisateur.
                   </p>
                 ) : (
                   <>
                     <div className="max-h-72 min-h-[160px] space-y-2 overflow-y-auto p-4">
                       {messages.length === 0 ? (
-                        <p className="text-xs text-[#4A5878]">{matchRoomText.chatEmpty}</p>
+                        <p className="text-xs text-[var(--text-secondary)]">{matchRoomText.chatEmpty}</p>
                       ) : (
                         messages.map((msg) => (
-                          <div key={msg.id} className="bg-[#F6F8FC] px-3 py-2 text-xs">
+                          <div key={msg.id} className="bg-[var(--bg-surface-secondary)] px-3 py-2 text-xs">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-semibold text-[#101B3D]">
+                              <span className="font-semibold text-[var(--text-primary)]">
                                 {msg.authorName}
                                 {msg.authorRole === 'organizer' ? ' · Organisateur' : ''}
                               </span>
@@ -1222,31 +1222,31 @@ export function MatchRoomModal({
                                   onClick={() =>
                                     void deleteMatchMessage(tournament.id, match.id, msg.id)
                                   }
-                                  className="text-[#4A5878] hover:text-[#D1293D]"
+                                  className="text-[var(--text-secondary)] hover:text-[#FDA4AF]"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                                 </button>
                               )}
                             </div>
-                            <p className="mt-1 whitespace-pre-wrap text-[#101B3D]">{msg.body}</p>
+                            <p className="mt-1 whitespace-pre-wrap text-[var(--text-primary)]">{msg.body}</p>
                           </div>
                         ))
                       )}
                     </div>
-                    <form onSubmit={handleSendChat} className="flex gap-2 border-t border-[#D8E0EE] p-3">
+                    <form onSubmit={handleSendChat} className="flex gap-2 border-t border-[var(--separator)] p-3">
                       <input
                         type="text"
                         value={chatDraft}
                         onChange={(e) => setChatDraft(e.target.value)}
                         placeholder={matchRoomText.chatPlaceholder}
                         maxLength={600}
-                        className="min-h-[42px] flex-1 border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-xs"
+                        className="min-h-[42px] flex-1 rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-xs"
                       />
                       <button
                         type="submit"
                         disabled={busy || !chatDraft.trim()}
                         aria-label={matchRoomText.chatSend}
-                        className="flex min-h-[42px] min-w-[42px] items-center justify-center bg-[#2447E8] text-white disabled:opacity-50"
+                        className="flex min-h-[42px] min-w-[42px] items-center justify-center bg-[var(--accent)] text-white disabled:opacity-50"
                       >
                         <Send className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -1257,11 +1257,11 @@ export function MatchRoomModal({
 
               {/* Appeler un admin */}
               {user && (
-                <section className="border border-[#D8E0EE] bg-white p-4">
+                <section className="rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] p-4">
                   <button
                     type="button"
                     onClick={() => setShowCallAdmin((v) => !v)}
-                    className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 border border-[#D1293D]/40 px-4 text-xs font-semibold text-[#D1293D] hover:bg-[#D1293D]/5"
+                    className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 border border-[#FB7185]/40 px-4 text-xs font-semibold text-[#FDA4AF] hover:bg-[#FB7185]/10"
                   >
                     <Flag className="h-4 w-4" aria-hidden="true" />
                     <span>{matchRoomText.callAdminTitle}</span>
@@ -1274,12 +1274,12 @@ export function MatchRoomModal({
                         value={callReason}
                         onChange={(e) => setCallReason(e.target.value)}
                         placeholder={matchRoomText.callAdminReasonPlaceholder}
-                        className="w-full border border-[#D8E0EE] bg-[#F6F8FC] p-2.5 text-xs"
+                        className="w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] p-2.5 text-xs"
                       />
                       <button
                         type="submit"
                         disabled={busy || callReason.trim().length < 8}
-                        className="min-h-[40px] w-full bg-[#D1293D] px-4 text-xs font-semibold text-white disabled:opacity-50"
+                        className="min-h-[40px] w-full bg-[#E11D48] px-4 text-xs font-semibold text-white disabled:opacity-50"
                       >
                         {matchRoomText.callAdminSend}
                       </button>
@@ -1289,16 +1289,16 @@ export function MatchRoomModal({
               )}
 
               {/* Journal des décisions */}
-              <section className="border border-[#D8E0EE] bg-white p-4">
+              <section className="rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] p-4">
                 <h3 className="font-display mb-2 text-lg font-bold">
                   {matchRoomText.resolutionLogTitle}
                 </h3>
                 {!match.resolutionLog || match.resolutionLog.length === 0 ? (
-                  <p className="text-xs text-[#4A5878]">{matchRoomText.resolutionLogEmpty}</p>
+                  <p className="text-xs text-[var(--text-secondary)]">{matchRoomText.resolutionLogEmpty}</p>
                 ) : (
-                  <ul className="space-y-1.5 text-xs text-[#4A5878]">
+                  <ul className="space-y-1.5 text-xs text-[var(--text-secondary)]">
                     {[...match.resolutionLog].reverse().map((line, i) => (
-                      <li key={`${i}-${line}`} className="border-b border-[#EEF2F9] pb-1.5 last:border-0">
+                      <li key={`${i}-${line}`} className="border-b border-[var(--separator)] pb-1.5 last:border-0">
                         {line}
                       </li>
                     ))}

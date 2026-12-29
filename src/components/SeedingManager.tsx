@@ -126,25 +126,25 @@ export function SeedingManager({
   return (
     <section
       aria-labelledby="seeding-manager-title"
-      className="border border-[#D8E0EE] bg-white"
+      className="rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)]"
     >
-      <div className="border-b border-[#D8E0EE] p-5">
+      <div className="border-b border-[var(--separator)] p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <h2
               id="seeding-manager-title"
-              className="font-display text-2xl font-bold text-[#101B3D]"
+              className="font-display text-2xl font-bold text-[var(--text-primary)]"
             >
               {formatsText.seeding.title}
             </h2>
-            <p className="mt-1 text-sm text-[#4A5878]">{formatsText.seeding.subtitle}</p>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">{formatsText.seeding.subtitle}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={undoCount === 0 || saving}
               onClick={handleUndo}
-              className="inline-flex min-h-[40px] items-center gap-1.5 border border-[#D8E0EE] bg-white px-3 text-xs font-semibold text-[#101B3D] hover:border-[#101B3D] disabled:cursor-not-allowed disabled:opacity-45 tabular-nums"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--separator)] disabled:cursor-not-allowed disabled:opacity-45 tabular-nums"
             >
               <Undo2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>
@@ -155,7 +155,7 @@ export function SeedingManager({
               type="button"
               disabled={!dirty || saving}
               onClick={() => void handleSave()}
-              className="inline-flex min-h-[40px] items-center gap-1.5 bg-[#2447E8] px-4 text-xs font-semibold text-white hover:bg-[#1B38BF] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[40px] items-center gap-1.5 bg-[var(--accent)] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{saving ? formatsText.seeding.saving : formatsText.seeding.save}</span>
@@ -168,7 +168,7 @@ export function SeedingManager({
           <button
             type="button"
             onClick={handleSortSkillDesc}
-            className="inline-flex min-h-[38px] items-center gap-1 border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-xs font-semibold text-[#101B3D] hover:border-[#101B3D]"
+            className="inline-flex min-h-[38px] items-center gap-1 rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--separator)]"
           >
             <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{formatsText.seeding.sortSkillDesc}</span>
@@ -176,7 +176,7 @@ export function SeedingManager({
           <button
             type="button"
             onClick={handleSortSkillAsc}
-            className="inline-flex min-h-[38px] items-center gap-1 border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-xs font-semibold text-[#101B3D] hover:border-[#101B3D]"
+            className="inline-flex min-h-[38px] items-center gap-1 rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--separator)]"
           >
             <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{formatsText.seeding.sortSkillAsc}</span>
@@ -184,21 +184,21 @@ export function SeedingManager({
           <button
             type="button"
             onClick={handleSortPreSeedAsc}
-            className="inline-flex min-h-[38px] items-center gap-1 border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-xs font-semibold text-[#101B3D] hover:border-[#101B3D]"
+            className="inline-flex min-h-[38px] items-center gap-1 rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--separator)]"
           >
             <span>{formatsText.seeding.sortPreSeedAsc}</span>
           </button>
           <button
             type="button"
             onClick={handleSortPreSeedDesc}
-            className="inline-flex min-h-[38px] items-center gap-1 border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-xs font-semibold text-[#101B3D] hover:border-[#101B3D]"
+            className="inline-flex min-h-[38px] items-center gap-1 rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--separator)]"
           >
             <span>{formatsText.seeding.sortPreSeedDesc}</span>
           </button>
           <button
             type="button"
             onClick={handleShuffle}
-            className="inline-flex min-h-[38px] items-center gap-1.5 border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-xs font-semibold text-[#101B3D] hover:border-[#101B3D]"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--separator)]"
           >
             <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{formatsText.seeding.shuffle}</span>
@@ -206,7 +206,7 @@ export function SeedingManager({
           <button
             type="button"
             onClick={handleToggleGlobalLock}
-            className="inline-flex min-h-[38px] items-center gap-1.5 border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-xs font-semibold text-[#101B3D] hover:border-[#101B3D]"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--separator)]"
           >
             {allLocked ? (
               <>
@@ -225,7 +225,7 @@ export function SeedingManager({
         {savedNotice && (
           <div
             role="status"
-            className="mt-3 flex items-center gap-2 text-xs font-semibold text-[#0E7C52]"
+            className="mt-3 flex items-center gap-2 text-xs font-semibold text-[#6EE7B7]"
           >
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{formatsText.seeding.saved}</span>
@@ -237,7 +237,7 @@ export function SeedingManager({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[520px] border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-[#D8E0EE] bg-[#F6F8FC] text-xs font-semibold uppercase tracking-wide text-[#4A5878]">
+            <tr className="border-b border-[var(--separator)] bg-[var(--bg-surface-secondary)] text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
               <th className="px-4 py-2.5">Seed</th>
               <th className="px-4 py-2.5">Participant</th>
               <th className="px-4 py-2.5 text-right">Niveau</th>
@@ -245,19 +245,19 @@ export function SeedingManager({
               <th className="px-4 py-2.5 text-right">Position</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EEF2F9]">
+          <tbody className="divide-y divide-[var(--separator)]">
             {entries.map((entry) => (
               <tr
                 key={entry.id}
-                className={entry.locked ? 'bg-[#FFC21A]/8' : 'bg-white'}
+                className={entry.locked ? 'bg-[#F5B700]/8' : 'bg-[var(--bg-surface)]'}
               >
-                <td className="px-4 py-2.5 font-display text-lg font-bold text-[#101B3D] tabular-nums">
+                <td className="px-4 py-2.5 font-display text-lg font-bold text-[var(--text-primary)] tabular-nums">
                   #{entry.seed}
                 </td>
-                <td className="px-4 py-2.5 font-semibold text-[#101B3D]">
+                <td className="px-4 py-2.5 font-semibold text-[var(--text-primary)]">
                   {entry.displayName}
                 </td>
-                <td className="px-4 py-2.5 text-right text-[#4A5878] tabular-nums">
+                <td className="px-4 py-2.5 text-right text-[var(--text-secondary)] tabular-nums">
                   {entry.skillRating}
                 </td>
                 <td className="px-4 py-2.5">
@@ -275,7 +275,7 @@ export function SeedingManager({
                     onChange={(e) => handlePreSeedChange(entry.id, e.target.value)}
                     onBlur={() => handlePreSeedBlur(entry.id)}
                     placeholder={formatsText.seeding.preSeedPlaceholder}
-                    className="min-h-[38px] w-36 border border-[#D8E0EE] bg-[#F6F8FC] px-2.5 text-xs tabular-nums focus:border-[#2447E8] focus:outline-none"
+                    className="min-h-[38px] w-36 rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-2.5 text-xs tabular-nums focus:border-[var(--accent-text)] focus:outline-none"
                   />
                 </td>
                 <td className="px-4 py-2.5 text-right">
@@ -285,8 +285,8 @@ export function SeedingManager({
                     aria-pressed={entry.locked}
                     className={`inline-flex min-h-[36px] items-center gap-1.5 border px-2.5 text-xs font-semibold ${
                       entry.locked
-                        ? 'border-[#101B3D] bg-[#101B3D] text-white'
-                        : 'border-[#D8E0EE] bg-white text-[#4A5878] hover:border-[#101B3D] hover:text-[#101B3D]'
+                        ? 'border-[var(--separator)] bg-[#0B1E5B] text-white'
+                        : 'border-[var(--separator)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--separator)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {entry.locked ? (

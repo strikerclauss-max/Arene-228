@@ -62,12 +62,15 @@ import { commonText } from '../i18n/common';
 import { formatsText } from '../i18n/formats';
 import { matchRoomText } from '../i18n/matchRoom';
 import { tournamentsText } from '../i18n/tournaments';
+import { useLocale } from '../i18n/LocaleContext';
+import { getUiText } from '../i18n/ui';
 import { TournamentBracketView } from '../components/TournamentBracketView';
 import { FormatViews } from '../components/FormatViews';
 import { SeedingManager } from '../components/SeedingManager';
 import { MatchRoomModal } from '../components/MatchRoomModal';
 import { ControlRoomPanel } from '../components/ControlRoomPanel';
 import { StatusIndicator } from '../components/StatusIndicator';
+import { ExportMenu } from '../components/ExportMenu';
 
 type DetailTab = 'bracket' | 'participants' | 'control_room' | 'controls';
 
@@ -100,6 +103,8 @@ export function TournamentDetailView({
   onRequireSignIn,
   onOpenTournament,
 }: TournamentDetailViewProps) {
+  const { locale } = useLocale();
+  const ui = getUiText(locale);
   const [tournament, setTournament] = useState<TournamentDoc | null>(null);
   const [participants, setParticipants] = useState<ParticipantDoc[]>([]);
   const [matches, setMatches] = useState<PersistedMatchDoc[]>([]);
@@ -604,8 +609,8 @@ export function TournamentDetailView({
 
   if (loading) {
     return (
-      <div className="py-12 text-center text-sm text-[#4A5878]">
-        Chargement du tournoi…
+      <div className="rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] py-12 text-center text-[15px] text-[var(--text-secondary)]">
+        {ui.tournaments.loading}
       </div>
     );
   }
@@ -616,16 +621,16 @@ export function TournamentDetailView({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex min-h-[40px] items-center gap-2 text-sm font-semibold text-[#2447E8] hover:underline"
+          className="inline-flex min-h-[44px] items-center gap-2 text-[14px] font-semibold text-[var(--accent-text)] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>{tournamentsText.detail.backToList}</span>
+          <span>{ui.tournaments.detailBack}</span>
         </button>
-        <div className="border border-[#D8E0EE] bg-white p-8 text-center">
-          <h1 className="font-display text-3xl font-bold text-[#101B3D]">
+        <div className="rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-8 text-center">
+          <h1 className="text-[28px] font-bold text-[var(--text-primary)]">
             {loadError ? 'Tournoi inaccessible' : 'Tournoi introuvable'}
           </h1>
-          <p className="mx-auto mt-2 max-w-md text-sm text-[#4A5878]">
+          <p className="mx-auto mt-2 max-w-md text-[15px] text-[var(--text-secondary)]">
             {loadError ?? 'Ce tournoi n’existe pas ou a été retiré par son organisateur.'}
           </p>
         </div>
@@ -665,100 +670,115 @@ export function TournamentDetailView({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex min-h-[40px] items-center gap-2 text-sm font-semibold text-[#2447E8] hover:underline"
+          className="inline-flex min-h-[42px] items-center gap-2 text-[14px] font-semibold text-[var(--accent-text)] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>{tournamentsText.detail.backToList}</span>
+          <span>{ui.tournaments.detailBack}</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => void handleCopyShareLink()}
-          className="inline-flex min-h-[40px] items-center gap-2 border border-[#D8E0EE] bg-white px-3.5 text-xs font-semibold text-[#101B3D] hover:border-[#101B3D]"
-        >
-          {copiedLink ? (
-            <>
-              <Check className="h-4 w-4 text-[#0E7C52]" aria-hidden="true" />
-              <span>Lien copié</span>
-            </>
-          ) : (
-            <>
-              <Link2 className="h-4 w-4" aria-hidden="true" />
-              <span>Copier le lien</span>
-            </>
-          )}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <ExportMenu
+            tournament={tournament}
+            participants={participants}
+            matches={matches}
+            onExported={(msg) => setActionNotice(msg)}
+          />
+          <button
+            type="button"
+            onClick={() => void handleCopyShareLink()}
+            className="ui-motion inline-flex min-h-[42px] items-center gap-2 rounded-[12px] border border-[var(--separator-strong)] bg-[var(--bg-surface)] px-3.5 text-[13px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-surface-secondary)]"
+          >
+            {copiedLink ? (
+              <>
+                <Check className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
+                <span>{ui.tournaments.linkCopied}</span>
+              </>
+            ) : (
+              <>
+                <Link2 className="h-4 w-4" aria-hidden="true" />
+                <span>{ui.tournaments.copyLink}</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
-      {/* En-tête du tournoi */}
-      <header className="border border-[#D8E0EE] bg-white p-6">
+      {/* Tournament header */}
+      <header className="rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
-            <h1 className="font-display text-4xl font-bold leading-tight text-[#101B3D]">
+            <h1 className="text-[30px] font-bold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-[36px]">
               {tournament.name}
             </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#4A5878]">
-              <span className="font-semibold text-[#101B3D]">
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-[var(--text-secondary)]">
+              <span className="font-semibold text-[var(--text-primary)]">
                 {game?.name ?? tournament.gameId}
               </span>
+              <span aria-hidden="true">·</span>
               <span className="tabular-nums">
                 {tournament.teamSize}v{tournament.teamSize}
               </span>
-              <span className="font-medium text-[#101B3D]">
-                {formatsText.labels[tournament.format]}
+              <span aria-hidden="true">·</span>
+              <span className="font-medium text-[var(--text-primary)]">
+                {ui.tournaments.formats[tournament.format]}
               </span>
               {tournament.recurrence && tournament.recurrence !== 'none' && (
-                <span>{formatsText.recurrence[tournament.recurrence]}</span>
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>{formatsText.recurrence[tournament.recurrence]}</span>
+                </>
               )}
+              <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1.5">
                 <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{formatUtcInLocalZone(tournament.startsAtUtc)}</span>
               </span>
+              <span aria-hidden="true">·</span>
               <span>{VISIBILITY_LABELS[tournament.visibility]}</span>
             </div>
             {tournament.prizeText && (
-              <p className="mt-2 text-sm font-medium text-[#101B3D]">
-                Prix : {tournament.prizeText}
+              <p className="mt-2 text-[14px] font-semibold text-[#F5B700]">
+                {ui.tournaments.prizePrefix} : {tournament.prizeText}
               </p>
             )}
           </div>
 
-          <div className="flex shrink-0 flex-col items-start gap-2 md:items-end">
-            <span className="text-sm font-semibold text-[#2447E8]">
-              {commonText.tournamentStatuses[tournament.status]}
+          <div className="flex shrink-0 flex-col items-start gap-1.5 md:items-end">
+            <span className="text-[14px] font-semibold text-[var(--accent-text)]">
+              {ui.tournaments.statuses[tournament.status]}
             </span>
-            <span className="text-xs text-[#4A5878] tabular-nums">
-              {confirmedCount} confirmé(s) · {registeredOrConfirmed.length}/{tournament.maxParticipants} places
+            <span className="text-[13px] text-[var(--text-secondary)] tabular-nums">
+              {confirmedCount} {ui.tournaments.confirmedSuffix} · {registeredOrConfirmed.length}/{tournament.maxParticipants}{' '}
+              {ui.tournaments.placesSuffix}
               {waitlistParticipants.length > 0
-                ? ` · ${waitlistParticipants.length} en attente`
+                ? ` · ${waitlistParticipants.length} ${ui.tournaments.waitlistSuffix}`
                 : ''}
             </span>
           </div>
         </div>
 
         {tournament.status === 'completed' && tournament.championName && (
-          <div className="mt-5 flex items-center gap-3 border-t border-[#D8E0EE] pt-4 text-[#0E7C52]">
+          <div className="mt-5 flex items-center gap-3 border-t border-[var(--separator)] pt-4 text-[#F5B700]">
             <Trophy className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span className="text-sm font-semibold text-[#101B3D]">
-              Vainqueur officiel : {tournament.championName}
+            <span className="text-[15px] font-semibold text-[var(--text-primary)]">
+              {ui.tournaments.officialWinner} : {tournament.championName}
             </span>
           </div>
         )}
       </header>
 
-      {/* Bandeau épinglé : Mon prochain match */}
+      {/* Pinned banner: My next match */}
       {myNextMatch && (
         <section
-          aria-label={tournamentsText.detail.pinnedNextMatch}
-          className="flex flex-col gap-3 bg-[#101B3D] px-5 py-4 text-white sm:flex-row sm:items-center sm:justify-between"
+          aria-label={ui.tournaments.pinnedNextMatch}
+          className="flex flex-col gap-3 rounded-[20px] border border-[#2563EB]/40 bg-[#0B1E5B] px-5 py-4 text-white sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="min-w-0">
-            <div className="text-xs font-medium text-white/75">
-              {tournamentsText.detail.pinnedNextMatch}
+            <div className="text-[12px] font-medium text-white/75">
+              {ui.tournaments.pinnedNextMatch}
             </div>
-            <div className="font-display mt-0.5 truncate text-2xl font-bold">
-              {myNextMatch.sideA?.name ?? 'À déterminer'} vs{' '}
-              {myNextMatch.sideB?.name ?? 'À déterminer'}
+            <div className="mt-0.5 truncate text-[20px] font-bold tracking-tight">
+              {myNextMatch.sideA?.name ?? 'TBD'} vs {myNextMatch.sideB?.name ?? 'TBD'}
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -766,19 +786,19 @@ export function TournamentDetailView({
             <button
               type="button"
               onClick={() => setActiveMatchId(myNextMatch.id)}
-              className="min-h-[44px] shrink-0 bg-[#FFC21A] px-4 py-2 text-sm font-bold text-[#101B3D] hover:bg-[#e5ad12]"
+              className="ui-motion min-h-[44px] shrink-0 rounded-[12px] bg-[#F5B700] px-4 py-2 text-[14px] font-bold text-[#070B14] hover:bg-[#eab308]"
             >
-              {tournamentsText.detail.openMatchSheet}
+              {ui.tournaments.openMatchRoom}
             </button>
           </div>
         </section>
       )}
 
-      {/* Retours d'action */}
+      {/* Action feedback */}
       {actionError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 border border-[#D1293D]/40 bg-[#D1293D]/6 px-4 py-3 text-sm text-[#D1293D]"
+          className="flex items-start gap-2.5 rounded-[14px] border border-[#FB7185]/40 bg-[#FB7185]/10 px-4 py-3 text-[14px] text-[#FDA4AF]"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{actionError}</span>
@@ -787,44 +807,44 @@ export function TournamentDetailView({
       {actionNotice && (
         <div
           role="status"
-          className="flex items-start gap-2.5 border border-[#0E7C52]/40 bg-[#0E7C52]/8 px-4 py-3 text-sm text-[#0E7C52]"
+          className="flex items-start gap-2.5 rounded-[14px] border border-[#34D399]/40 bg-[#34D399]/10 px-4 py-3 text-[14px] text-[#6EE7B7]"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="font-medium text-[#101B3D]">{actionNotice}</span>
+          <span className="font-medium text-[var(--text-primary)]">{actionNotice}</span>
         </div>
       )}
 
-      {/* Onglets */}
+      {/* Tabs */}
       <div
         role="tablist"
-        aria-label="Sections du tournoi"
-        className="flex gap-1 overflow-x-auto border-b border-[#D8E0EE]"
+        aria-label="Tournament sections"
+        className="flex gap-1 overflow-x-auto border-b border-[var(--separator)]"
       >
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === 'bracket'}
           onClick={() => setActiveTab('bracket')}
-          className={`min-h-[44px] shrink-0 whitespace-nowrap border-b-2 px-4 text-sm font-semibold transition-colors ${
+          className={`ui-motion min-h-[46px] shrink-0 whitespace-nowrap border-b-2 px-4 text-[14px] font-semibold ${
             activeTab === 'bracket'
-              ? 'border-[#2447E8] text-[#101B3D]'
-              : 'border-transparent text-[#4A5878] hover:text-[#101B3D]'
+              ? 'border-[var(--accent-text)] text-[var(--text-primary)]'
+              : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           }`}
         >
-          {tournamentsText.detail.tabs.bracket}
+          {ui.tournaments.tabBracket}
         </button>
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === 'participants'}
           onClick={() => setActiveTab('participants')}
-          className={`min-h-[44px] shrink-0 whitespace-nowrap border-b-2 px-4 text-sm font-semibold transition-colors ${
+          className={`ui-motion min-h-[46px] shrink-0 whitespace-nowrap border-b-2 px-4 text-[14px] font-semibold ${
             activeTab === 'participants'
-              ? 'border-[#2447E8] text-[#101B3D]'
-              : 'border-transparent text-[#4A5878] hover:text-[#101B3D]'
+              ? 'border-[var(--accent-text)] text-[var(--text-primary)]'
+              : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           }`}
         >
-          {tournamentsText.detail.tabs.participants} ({activeParticipants.length})
+          {ui.tournaments.tabParticipants} ({activeParticipants.length})
         </button>
         {isOwner && (
           <button
@@ -832,13 +852,13 @@ export function TournamentDetailView({
             role="tab"
             aria-selected={activeTab === 'control_room'}
             onClick={() => setActiveTab('control_room')}
-            className={`min-h-[44px] shrink-0 whitespace-nowrap border-b-2 px-4 text-sm font-semibold transition-colors ${
+            className={`ui-motion min-h-[46px] shrink-0 whitespace-nowrap border-b-2 px-4 text-[14px] font-semibold ${
               activeTab === 'control_room'
-                ? 'border-[#2447E8] text-[#101B3D]'
-                : 'border-transparent text-[#4A5878] hover:text-[#101B3D]'
+                ? 'border-[var(--accent-text)] text-[var(--text-primary)]'
+                : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            {matchRoomText.controlRoom.tabLabel}
+            {ui.tournaments.tabControlRoom}
             {urgentMatchCount > 0 ? ` (${urgentMatchCount})` : ''}
           </button>
         )}
@@ -848,30 +868,30 @@ export function TournamentDetailView({
             role="tab"
             aria-selected={activeTab === 'controls'}
             onClick={() => setActiveTab('controls')}
-            className={`min-h-[44px] shrink-0 whitespace-nowrap border-b-2 px-4 text-sm font-semibold transition-colors ${
+            className={`ui-motion min-h-[46px] shrink-0 whitespace-nowrap border-b-2 px-4 text-[14px] font-semibold ${
               activeTab === 'controls'
-                ? 'border-[#2447E8] text-[#101B3D]'
-                : 'border-transparent text-[#4A5878] hover:text-[#101B3D]'
+                ? 'border-[var(--accent-text)] text-[var(--text-primary)]'
+                : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            {tournamentsText.detail.tabs.controls}
+            {ui.tournaments.tabOrganization}
           </button>
         )}
       </div>
 
-      {/* Onglet : Tableau / Classement / Groupes */}
+      {/* Tab: Bracket / Standings / Groups */}
       {activeTab === 'bracket' && (
         <div className="space-y-5">
           {tournament.playoffStageEnabled && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border border-[#D8E0EE] bg-white p-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] p-3">
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => setActiveStage('main')}
-                  className={`min-h-[40px] border px-4 text-xs font-semibold ${
+                  className={`ui-motion min-h-[42px] rounded-[12px] border px-4 text-[13px] font-semibold ${
                     activeStage === 'main'
-                      ? 'border-[#101B3D] bg-[#101B3D] text-white'
-                      : 'border-[#D8E0EE] bg-[#F6F8FC] text-[#101B3D] hover:border-[#101B3D]'
+                      ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                      : 'border-[var(--separator)] bg-[var(--bg-surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {formatsText.multiStage.mainTab}
@@ -879,10 +899,10 @@ export function TournamentDetailView({
                 <button
                   type="button"
                   onClick={() => setActiveStage('playoffs')}
-                  className={`min-h-[40px] border px-4 text-xs font-semibold ${
+                  className={`ui-motion min-h-[42px] rounded-[12px] border px-4 text-[13px] font-semibold ${
                     activeStage === 'playoffs'
-                      ? 'border-[#101B3D] bg-[#101B3D] text-white'
-                      : 'border-[#D8E0EE] bg-[#F6F8FC] text-[#101B3D] hover:border-[#101B3D]'
+                      ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                      : 'border-[var(--separator)] bg-[var(--bg-surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {formatsText.multiStage.playoffsTab}
@@ -893,7 +913,7 @@ export function TournamentDetailView({
                   type="button"
                   disabled={busyAction}
                   onClick={() => void handleLaunchPlayoffs()}
-                  className="min-h-[40px] bg-[#2447E8] px-4 text-xs font-semibold text-white hover:bg-[#1B38BF] disabled:opacity-50"
+                  className="ui-motion min-h-[42px] rounded-[12px] bg-[var(--accent)] px-4 text-[13px] font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
                 >
                   {formatsText.multiStage.launchPlayoffsBtn}
                 </button>
@@ -909,10 +929,11 @@ export function TournamentDetailView({
                 onSelectMatch={(m) => setActiveMatchId(m.id)}
               />
             ) : (
-              <div className="border border-[#D8E0EE] bg-white p-8 text-center">
-                <p className="text-sm text-[#4A5878]">
-                  La phase finale n’est pas encore lancée. Terminez la phase de qualification puis
-                  cliquez sur « {formatsText.multiStage.launchPlayoffsBtn} ».
+              <div className="rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-8 text-center">
+                <p className="text-[14px] text-[var(--text-secondary)]">
+                  {locale === 'en'
+                    ? `Playoffs have not started yet. Complete the qualification stage then click "${formatsText.multiStage.launchPlayoffsBtn}".`
+                    : `La phase finale n’est pas encore lancée. Terminez la phase de qualification puis cliquez sur « ${formatsText.multiStage.launchPlayoffsBtn} ».`}
                 </p>
               </div>
             )
@@ -937,7 +958,7 @@ export function TournamentDetailView({
         </div>
       )}
 
-      {/* Onglet : Salle de régie (propriétaire uniquement) */}
+      {/* Tab: Control room (owner only) */}
       {activeTab === 'control_room' && isOwner && user && (
         <ControlRoomPanel
           tournament={tournament}
@@ -947,22 +968,26 @@ export function TournamentDetailView({
         />
       )}
 
-      {/* Onglet : Participants */}
+      {/* Tab: Participants */}
       {activeTab === 'participants' && (
         <div className="space-y-6">
-          {/* Actions joueur */}
+          {/* Player actions */}
           {(canSelfRegister || canSelfCheckIn || canSelfWithdraw) && (
-            <section className="flex flex-col gap-3 border border-[#D8E0EE] bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+            <section className="flex flex-col gap-3 rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#101B3D]">
-                  Ma participation
+                <h2 className="text-[18px] font-bold text-[var(--text-primary)]">
+                  {locale === 'en' ? 'My registration' : 'Ma participation'}
                 </h2>
-                <p className="text-sm text-[#4A5878]">
+                <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
                   {myParticipant
-                    ? `Statut actuel : ${commonText.participantStatuses[myParticipant.status]}.`
+                    ? `${locale === 'en' ? 'Current status' : 'Statut actuel'} : ${ui.tournaments.participantStatuses[myParticipant.status]}.`
                     : registeredOrConfirmed.length >= tournament.maxParticipants
-                      ? 'Le tournoi est complet. Vous serez placé en liste d’attente.'
-                      : 'Inscrivez-vous puis confirmez votre présence avant le lancement.'}
+                      ? locale === 'en'
+                        ? 'This tournament is full. You will be added to the waitlist.'
+                        : 'Le tournoi est complet. Vous serez placé en liste d’attente.'
+                      : locale === 'en'
+                        ? 'Register now and check in before the bracket launches.'
+                        : 'Inscrivez-vous puis confirmez votre présence avant le lancement.'}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -971,7 +996,7 @@ export function TournamentDetailView({
                     type="button"
                     disabled={busyAction}
                     onClick={() => void handleSelfRegister()}
-                    className="min-h-[44px] bg-[#2447E8] px-5 py-2 text-sm font-semibold text-white hover:bg-[#1B38BF] disabled:opacity-60"
+                    className="ui-motion min-h-[44px] rounded-[12px] bg-[var(--accent)] px-5 py-2 text-[14px] font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
                   >
                     {registeredOrConfirmed.length >= tournament.maxParticipants
                       ? tournamentsText.detail.registerWaitlistButton
@@ -983,7 +1008,7 @@ export function TournamentDetailView({
                     type="button"
                     disabled={busyAction}
                     onClick={() => void handleSelfStatusChange('checked_in')}
-                    className="min-h-[44px] bg-[#0E7C52] px-5 py-2 text-sm font-semibold text-white hover:bg-[#0b6341] disabled:opacity-60"
+                    className="ui-motion min-h-[44px] rounded-[12px] bg-[#059669] px-5 py-2 text-[14px] font-semibold text-white hover:bg-[#047857] disabled:opacity-60"
                   >
                     {tournamentsText.detail.checkInButton}
                   </button>
@@ -993,7 +1018,7 @@ export function TournamentDetailView({
                     type="button"
                     disabled={busyAction}
                     onClick={() => void handleSelfStatusChange('withdrawn')}
-                    className="min-h-[44px] border border-[#D1293D]/40 bg-white px-4 py-2 text-sm font-semibold text-[#D1293D] hover:bg-[#D1293D]/5 disabled:opacity-60"
+                    className="ui-motion min-h-[44px] rounded-[12px] border border-[#FB7185]/40 bg-[var(--bg-surface-secondary)] px-4 py-2 text-[14px] font-semibold text-[#FDA4AF] hover:bg-[#FB7185]/15 disabled:opacity-60"
                   >
                     {tournamentsText.detail.withdrawButton}
                   </button>
@@ -1002,10 +1027,10 @@ export function TournamentDetailView({
             </section>
           )}
 
-          {/* Ajout manuel par l'organisateur */}
+          {/* Manual participant add */}
           {canModifyParticipants && tournament.status !== 'running' && (
-            <section className="border border-[#D8E0EE] bg-white p-5">
-              <h2 className="font-display mb-3 text-xl font-bold text-[#101B3D]">
+            <section className="rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-5">
+              <h2 className="mb-3 text-[18px] font-bold text-[var(--text-primary)]">
                 {tournamentsText.detail.addParticipantTitle}
               </h2>
               <form
@@ -1013,7 +1038,10 @@ export function TournamentDetailView({
                 className="grid gap-3 sm:grid-cols-12 sm:items-end"
               >
                 <div className="sm:col-span-5">
-                  <label htmlFor="pt-name" className="mb-1 block text-xs font-medium text-[#4A5878]">
+                  <label
+                    htmlFor="pt-name"
+                    className="mb-1 block text-[12px] font-medium text-[var(--text-secondary)]"
+                  >
                     {tournamentsText.detail.addParticipantName}
                   </label>
                   <input
@@ -1022,12 +1050,15 @@ export function TournamentDetailView({
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder="Ex. Kossi A."
-                    className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+                    className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label htmlFor="pt-skill" className="mb-1 block text-xs font-medium text-[#4A5878]">
-                    Niveau
+                  <label
+                    htmlFor="pt-skill"
+                    className="mb-1 block text-[12px] font-medium text-[var(--text-secondary)]"
+                  >
+                    {locale === 'en' ? 'Rating' : 'Niveau'}
                   </label>
                   <input
                     id="pt-skill"
@@ -1036,11 +1067,14 @@ export function TournamentDetailView({
                     max={5000}
                     value={newSkill}
                     onChange={(e) => setNewSkill(e.target.value)}
-                    className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm tabular-nums"
+                    className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-[14px] text-[var(--text-primary)] tabular-nums"
                   />
                 </div>
                 <div className="sm:col-span-3">
-                  <label htmlFor="pt-preseed" className="mb-1 block text-xs font-medium text-[#4A5878]">
+                  <label
+                    htmlFor="pt-preseed"
+                    className="mb-1 block text-[12px] font-medium text-[var(--text-secondary)]"
+                  >
                     {tournamentsText.detail.addParticipantPreSeed}
                   </label>
                   <input
@@ -1049,34 +1083,38 @@ export function TournamentDetailView({
                     step={1}
                     value={newPreSeed}
                     onChange={(e) => setNewPreSeed(e.target.value)}
-                    placeholder="Vide, 0 ou entier"
-                    className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm tabular-nums"
+                    placeholder={locale === 'en' ? 'Optional integer' : 'Vide, 0 ou entier'}
+                    className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] tabular-nums"
                   />
                 </div>
                 <div className="sm:col-span-2">
                   <button
                     type="submit"
                     disabled={busyAction}
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 bg-[#2447E8] px-4 text-sm font-semibold text-white hover:bg-[#1B38BF] disabled:opacity-60"
+                    className="ui-motion inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-[12px] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
                   >
                     <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{tournamentsText.detail.addParticipantBtn}</span>
                   </button>
                 </div>
-                <label className="flex items-center gap-2 text-xs text-[#4A5878] sm:col-span-12">
+                <label className="flex items-center gap-2 text-[13px] text-[var(--text-secondary)] sm:col-span-12">
                   <input
                     type="checkbox"
                     checked={newCheckInNow}
                     onChange={(e) => setNewCheckInNow(e.target.checked)}
-                    className="h-4 w-4 accent-[#2447E8]"
+                    className="h-4 w-4 accent-[#2563EB]"
                   />
-                  <span>Marquer directement comme confirmé (check-in effectué)</span>
+                  <span>
+                    {locale === 'en'
+                      ? 'Mark as checked in immediately'
+                      : 'Marquer directement comme confirmé (check-in effectué)'}
+                  </span>
                 </label>
               </form>
             </section>
           )}
 
-          {/* Gestion du seeding (pré-seed, verrous, mélange, historique d'annulation) */}
+          {/* Seeding manager */}
           {isOwner &&
             tournament.status !== 'running' &&
             tournament.status !== 'completed' &&
@@ -1090,26 +1128,28 @@ export function TournamentDetailView({
               />
             )}
 
-          {/* Liste des participants */}
-          <section className="border border-[#D8E0EE] bg-white">
-            <div className="flex items-center justify-between border-b border-[#D8E0EE] px-5 py-3">
+          {/* Participants list */}
+          <section className="overflow-hidden rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)]">
+            <div className="flex items-center justify-between border-b border-[var(--separator)] px-5 py-3.5">
               <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-[#4A5878]" aria-hidden="true" />
-                <h2 className="font-display text-xl font-bold text-[#101B3D]">
-                  Inscrits et liste d’attente
+                <Users className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
+                <h2 className="text-[18px] font-bold text-[var(--text-primary)]">
+                  {locale === 'en' ? 'Registered & waitlist' : 'Inscrits et liste d’attente'}
                 </h2>
               </div>
-              <span className="text-xs text-[#4A5878] tabular-nums">
-                {confirmedCount} confirmé(s) / {tournament.minParticipants} min
+              <span className="text-[12px] text-[var(--text-secondary)] tabular-nums">
+                {confirmedCount} {ui.tournaments.confirmedSuffix} / {tournament.minParticipants} min
               </span>
             </div>
 
             {participants.length === 0 ? (
-              <p className="p-6 text-sm text-[#4A5878]">
-                Aucun participant inscrit pour le moment.
+              <p className="p-6 text-[14px] text-[var(--text-secondary)]">
+                {locale === 'en'
+                  ? 'No participants registered yet.'
+                  : 'Aucun participant inscrit pour le moment.'}
               </p>
             ) : (
-              <ul className="divide-y divide-[#EEF2F9]">
+              <ul className="divide-y divide-[var(--separator)]">
                 {participants.map((p) => (
                   <li
                     key={p.id}
@@ -1117,21 +1157,24 @@ export function TournamentDetailView({
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-[#101B3D]">{p.displayName}</span>
+                        <span className="text-[15px] font-semibold text-[var(--text-primary)]">
+                          {p.displayName}
+                        </span>
                         {p.seed ? (
-                          <span className="font-display text-sm font-bold text-[#4A5878] tabular-nums">
+                          <span className="text-[13px] font-bold text-[var(--text-secondary)] tabular-nums">
                             Seed #{p.seed}
                           </span>
                         ) : p.hasPreSeed && typeof p.preSeed === 'number' ? (
-                          <span className="font-display text-sm font-bold text-[#2447E8] tabular-nums">
+                          <span className="text-[13px] font-bold text-[var(--accent-text)] tabular-nums">
                             Pré-seed {p.preSeed}
                           </span>
                         ) : null}
                       </div>
-                      <div className="text-xs text-[#4A5878] tabular-nums">
-                        {commonText.participantStatuses[p.status]} · Niveau {p.skillRating}
+                      <div className="text-[12px] text-[var(--text-secondary)] tabular-nums">
+                        {ui.tournaments.participantStatuses[p.status]} ·{' '}
+                        {locale === 'en' ? 'Rating' : 'Niveau'} {p.skillRating}
                         {p.status === 'waitlist' && p.waitlistOrder
-                          ? ` · File #${p.waitlistOrder}`
+                          ? ` · #${p.waitlistOrder}`
                           : ''}
                       </div>
                     </div>
@@ -1143,10 +1186,10 @@ export function TournamentDetailView({
                             type="button"
                             disabled={busyAction}
                             onClick={() => void handleOrganizerParticipantStatus(p, 'checked_in')}
-                            className="inline-flex min-h-[38px] items-center gap-1.5 border border-[#0E7C52]/40 px-3 text-xs font-semibold text-[#0E7C52] hover:bg-[#0E7C52]/8"
+                            className="ui-motion inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] border border-[#34D399]/40 bg-[#34D399]/10 px-3 text-[12px] font-semibold text-[#6EE7B7] hover:bg-[#34D399]/20"
                           >
                             <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Confirmer</span>
+                            <span>{locale === 'en' ? 'Check in' : 'Confirmer'}</span>
                           </button>
                         )}
                         {(p.status === 'registered' ||
@@ -1158,10 +1201,10 @@ export function TournamentDetailView({
                             onClick={() =>
                               void handleOrganizerParticipantStatus(p, 'disqualified')
                             }
-                            className="inline-flex min-h-[38px] items-center gap-1.5 border border-[#D1293D]/40 px-3 text-xs font-semibold text-[#D1293D] hover:bg-[#D1293D]/6"
+                            className="ui-motion inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] border border-[#FB7185]/40 bg-[#FB7185]/10 px-3 text-[12px] font-semibold text-[#FDA4AF] hover:bg-[#FB7185]/20"
                           >
                             <UserX className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Disqualifier</span>
+                            <span>{locale === 'en' ? 'Disqualify' : 'Disqualifier'}</span>
                           </button>
                         )}
                         {tournament.status !== 'running' && (
@@ -1169,8 +1212,8 @@ export function TournamentDetailView({
                             type="button"
                             disabled={busyAction}
                             onClick={() => void handleRemoveParticipant(p)}
-                            aria-label={`Supprimer ${p.displayName}`}
-                            className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center border border-[#D8E0EE] text-[#4A5878] hover:border-[#D1293D] hover:text-[#D1293D]"
+                            aria-label={`Remove ${p.displayName}`}
+                            className="ui-motion inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[10px] border border-[var(--separator)] text-[var(--text-secondary)] hover:border-[#FB7185] hover:text-[#FDA4AF]"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
@@ -1185,18 +1228,18 @@ export function TournamentDetailView({
         </div>
       )}
 
-      {/* Onglet : Organisation (propriétaire uniquement) */}
+      {/* Tab: Organization / lifecycle (owner only) */}
       {activeTab === 'controls' && isOwner && (
         <div className="space-y-6">
-          <section className="border border-[#D8E0EE] bg-white p-6 space-y-4">
+          <section className="space-y-4 rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-6">
             <div>
-              <h2 className="font-display text-2xl font-bold text-[#101B3D]">
-                Cycle de vie du tournoi
+              <h2 className="text-[20px] font-bold text-[var(--text-primary)]">
+                {locale === 'en' ? 'Tournament lifecycle' : 'Cycle de vie du tournoi'}
               </h2>
-              <p className="mt-1 text-sm text-[#4A5878]">
-                Étape actuelle :{' '}
-                <strong className="text-[#101B3D]">
-                  {commonText.tournamentStatuses[tournament.status]}
+              <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
+                {locale === 'en' ? 'Current stage' : 'Étape actuelle'} :{' '}
+                <strong className="text-[var(--text-primary)]">
+                  {ui.tournaments.statuses[tournament.status]}
                 </strong>
               </p>
             </div>
@@ -1209,16 +1252,16 @@ export function TournamentDetailView({
                     type="button"
                     disabled={busyAction}
                     onClick={() => void handleTransitionStatus(nextStatus)}
-                    className="min-h-[44px] border border-[#101B3D]/25 bg-white px-5 py-2 text-sm font-semibold text-[#101B3D] hover:border-[#101B3D] disabled:opacity-60"
+                    className="ui-motion min-h-[44px] rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-5 py-2 text-[14px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent-text)] disabled:opacity-60"
                   >
-                    {TRANSITION_LABELS[nextStatus] ?? commonText.tournamentStatuses[nextStatus]}
+                    {TRANSITION_LABELS[nextStatus] ?? ui.tournaments.statuses[nextStatus]}
                   </button>
                 ))}
               </div>
             )}
 
             {tournament.status === 'running' && (
-              <p className="text-sm text-[#4A5878]">
+              <p className="text-[14px] text-[var(--text-secondary)]">
                 {tournament.format === 'single_elim' || tournament.format === 'double_elim'
                   ? `Le tournoi se clôture automatiquement lorsque la finale${
                       tournament.hasThirdPlace && tournament.format === 'single_elim'
@@ -1232,62 +1275,68 @@ export function TournamentDetailView({
             )}
           </section>
 
-          {/* Récurrence : créer l'occurrence suivante */}
+          {/* Recurrence */}
           {tournament.recurrence && tournament.recurrence !== 'none' && (
-            <section className="flex flex-col gap-3 border border-[#D8E0EE] bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+            <section className="flex flex-col gap-3 rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#101B3D]">
+                <h2 className="text-[18px] font-bold text-[var(--text-primary)]">
                   {formatsText.recurrence.label}
                 </h2>
-                <p className="mt-0.5 text-sm text-[#4A5878]">
-                  Fréquence configurée :{' '}
-                  <strong className="text-[#101B3D]">
+                <p className="mt-0.5 text-[14px] text-[var(--text-secondary)]">
+                  {locale === 'en' ? 'Schedule' : 'Fréquence configurée'} :{' '}
+                  <strong className="text-[var(--text-primary)]">
                     {formatsText.recurrence[tournament.recurrence]}
                   </strong>
-                  . Le modèle sera dupliqué en brouillon à la date suivante.
+                  .
                 </p>
               </div>
               <button
                 type="button"
                 disabled={busyAction}
                 onClick={() => void handleDuplicateOccurrence()}
-                className="min-h-[44px] shrink-0 border border-[#101B3D]/25 bg-white px-5 py-2 text-sm font-semibold text-[#101B3D] hover:border-[#101B3D] disabled:opacity-50"
+                className="ui-motion min-h-[44px] shrink-0 rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-5 py-2 text-[14px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent-text)] disabled:opacity-50"
               >
                 {formatsText.recurrence.duplicateBtn}
               </button>
             </section>
           )}
 
-          {/* Lancement du tableau */}
+          {/* Launch bracket */}
           {(tournament.status === 'draft' ||
             tournament.status === 'published' ||
             tournament.status === 'registration' ||
             tournament.status === 'checkin' ||
             tournament.status === 'seeding') && (
-            <section className="border border-[#D8E0EE] bg-white p-6 space-y-4">
+            <section className="space-y-4 rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-6">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h2 className="font-display text-2xl font-bold text-[#101B3D]">
-                    Lancer le tournoi ({formatsText.labels[tournament.format]})
+                  <h2 className="text-[20px] font-bold text-[var(--text-primary)]">
+                    {locale === 'en'
+                      ? `Launch tournament (${ui.tournaments.formats[tournament.format]})`
+                      : `Lancer le tournoi (${ui.tournaments.formats[tournament.format]})`}
                   </h2>
-                  <p className="mt-1 text-sm text-[#4A5878]">
-                    Seuls les participants ayant confirmé leur check-in participent au lancement.
+                  <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
+                    {locale === 'en'
+                      ? 'Only checked-in participants are included in the generated bracket.'
+                      : 'Seuls les participants ayant confirmé leur check-in participent au lancement.'}
                   </p>
                 </div>
-                <span className="font-display text-xl font-bold text-[#101B3D] tabular-nums">
+                <span className="text-[18px] font-bold text-[var(--text-primary)] tabular-nums">
                   {confirmedCount} / {tournament.minParticipants} min
                 </span>
               </div>
               {tournament.format === 'gsl' && confirmedCount < 4 && (
-                <p className="text-xs font-medium text-[#D1293D]">
-                  Le format groupes GSL nécessite au moins 4 participants confirmés.
+                <p className="text-[13px] font-medium text-[#FDA4AF]">
+                  {locale === 'en'
+                    ? 'GSL Groups requires at least 4 checked-in participants.'
+                    : 'Le format groupes GSL nécessite au moins 4 participants confirmés.'}
                 </p>
               )}
 
               {!launchGuard.canLaunch && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2.5 border border-[#D1293D]/40 bg-[#D1293D]/6 px-4 py-3 text-sm text-[#D1293D]"
+                  className="flex items-start gap-2.5 rounded-[14px] border border-[#FB7185]/40 bg-[#FB7185]/10 px-4 py-3 text-[14px] text-[#FDA4AF]"
                 >
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{launchGuard.message}</span>
@@ -1297,10 +1346,10 @@ export function TournamentDetailView({
               {(tournament.format === 'single_elim' || tournament.format === 'double_elim') && (
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label
-                    className={`flex cursor-pointer items-start gap-2.5 border p-3.5 text-sm ${
+                    className={`flex cursor-pointer items-start gap-2.5 rounded-[14px] border p-3.5 text-[14px] ${
                       seedingMode === 'competitive'
-                        ? 'border-[#2447E8] bg-[#2447E8]/5'
-                        : 'border-[#D8E0EE]'
+                        ? 'border-[var(--accent-text)] bg-[#2563EB]/12 text-[var(--text-primary)]'
+                        : 'border-[var(--separator)] bg-[var(--bg-surface-secondary)] text-[var(--text-secondary)]'
                     }`}
                   >
                     <input
@@ -1308,15 +1357,15 @@ export function TournamentDetailView({
                       name="seedingMode"
                       checked={seedingMode === 'competitive'}
                       onChange={() => setSeedingMode('competitive')}
-                      className="mt-0.5 h-4 w-4 accent-[#2447E8]"
+                      className="mt-0.5 h-4 w-4 accent-[#2563EB]"
                     />
                     <span>{tournamentsText.detail.seedingCompetitive}</span>
                   </label>
                   <label
-                    className={`flex cursor-pointer items-start gap-2.5 border p-3.5 text-sm ${
+                    className={`flex cursor-pointer items-start gap-2.5 rounded-[14px] border p-3.5 text-[14px] ${
                       seedingMode === 'direct'
-                        ? 'border-[#2447E8] bg-[#2447E8]/5'
-                        : 'border-[#D8E0EE]'
+                        ? 'border-[var(--accent-text)] bg-[#2563EB]/12 text-[var(--text-primary)]'
+                        : 'border-[var(--separator)] bg-[var(--bg-surface-secondary)] text-[var(--text-secondary)]'
                     }`}
                   >
                     <input
@@ -1324,7 +1373,7 @@ export function TournamentDetailView({
                       name="seedingMode"
                       checked={seedingMode === 'direct'}
                       onChange={() => setSeedingMode('direct')}
-                      className="mt-0.5 h-4 w-4 accent-[#2447E8]"
+                      className="mt-0.5 h-4 w-4 accent-[#2563EB]"
                     />
                     <span>{tournamentsText.detail.seedingDirect}</span>
                   </label>
@@ -1336,61 +1385,67 @@ export function TournamentDetailView({
                   type="button"
                   disabled={busyAction || !canLaunchNow || !launchGuard.canLaunch}
                   onClick={() => void handleLaunchTournament()}
-                  className="inline-flex min-h-[46px] items-center gap-2 bg-[#2447E8] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1B38BF] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="ui-motion inline-flex min-h-[46px] items-center gap-2 rounded-[14px] bg-[var(--accent)] px-6 py-2.5 text-[14px] font-semibold text-white hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{tournamentsText.detail.launchButton}</span>
                 </button>
                 {!canLaunchNow && (
-                  <span className="text-xs text-[#4A5878]">
-                    Passez d’abord le tournoi en check-in ou en préparation du tableau.
+                  <span className="text-[12px] text-[var(--text-secondary)]">
+                    {locale === 'en'
+                      ? 'Move the tournament to check-in or seeding first.'
+                      : 'Passez d’abord le tournoi en check-in ou en préparation du tableau.'}
                   </span>
                 )}
               </div>
             </section>
           )}
 
-          {/* Annulation du tournoi */}
+          {/* Cancel tournament */}
           {tournament.status !== 'completed' && tournament.status !== 'cancelled' && (
-            <section className="border border-[#D1293D]/35 bg-white p-6">
+            <section className="rounded-[20px] border border-[#FB7185]/35 bg-[var(--bg-surface)] p-6">
               {!confirmCancel ? (
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h2 className="font-display text-xl font-bold text-[#101B3D]">
-                      Annuler le tournoi
+                    <h2 className="text-[18px] font-bold text-[var(--text-primary)]">
+                      {locale === 'en' ? 'Cancel tournament' : 'Annuler le tournoi'}
                     </h2>
-                    <p className="text-sm text-[#4A5878]">
-                      Cette action clôture définitivement les inscriptions et les rencontres.
+                    <p className="text-[14px] text-[var(--text-secondary)]">
+                      {locale === 'en'
+                        ? 'This permanently closes registrations and matches.'
+                        : 'Cette action clôture définitivement les inscriptions et les rencontres.'}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setConfirmCancel(true)}
-                    className="min-h-[44px] shrink-0 border border-[#D1293D]/50 px-5 py-2 text-sm font-semibold text-[#D1293D] hover:bg-[#D1293D]/5"
+                    className="ui-motion min-h-[44px] shrink-0 rounded-[12px] border border-[#FB7185]/50 bg-[#FB7185]/10 px-5 py-2 text-[14px] font-semibold text-[#FDA4AF] hover:bg-[#FB7185]/20"
                   >
                     {tournamentsText.detail.cancelTournament}
                   </button>
                 </div>
               ) : (
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-sm font-medium text-[#D1293D]">
-                    Confirmez-vous l’annulation définitive de « {tournament.name} » ?
+                  <p className="text-[14px] font-medium text-[#FDA4AF]">
+                    {locale === 'en'
+                      ? `Permanently cancel "${tournament.name}"?`
+                      : `Confirmez-vous l’annulation définitive de « ${tournament.name} » ?`}
                   </p>
                   <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={() => setConfirmCancel(false)}
-                      className="min-h-[44px] border border-[#D8E0EE] px-4 text-sm font-semibold text-[#101B3D]"
+                      className="ui-motion min-h-[44px] rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-4 text-[14px] font-semibold text-[var(--text-primary)]"
                     >
-                      Conserver
+                      {locale === 'en' ? 'Keep' : 'Conserver'}
                     </button>
                     <button
                       type="button"
                       disabled={busyAction}
                       onClick={() => void handleTransitionStatus('cancelled')}
-                      className="min-h-[44px] bg-[#D1293D] px-5 text-sm font-semibold text-white hover:bg-[#b52234]"
+                      className="ui-motion min-h-[44px] rounded-[12px] bg-[#E11D48] px-5 text-[14px] font-semibold text-white hover:bg-[#BE123C]"
                     >
-                      Confirmer l’annulation
+                      {locale === 'en' ? 'Confirm cancel' : 'Confirmer l’annulation'}
                     </button>
                   </div>
                 </div>

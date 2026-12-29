@@ -18,6 +18,8 @@ import type {
 } from '../domain/types';
 import { persistedMatchesToBracket } from '../firebase/arenaService';
 import { formatsText } from '../i18n/formats';
+import { useLocale } from '../i18n/LocaleContext';
+import { getUiText } from '../i18n/ui';
 import { StatusIndicator } from './StatusIndicator';
 
 interface FormatViewsProps {
@@ -56,10 +58,12 @@ function toCompetitionList(participants: ParticipantDoc[]): CompetitionParticipa
 function MatchRowCard({
   match,
   label,
+  tbdLabel,
   onOpenMatch,
 }: {
   match: FormatMatchNode;
   label?: string;
+  tbdLabel: string;
   onOpenMatch: (matchId: string) => void;
 }) {
   const sideAWin = match.state === 'completed' && match.winnerId && match.sideA?.id === match.winnerId;
@@ -67,13 +71,13 @@ function MatchRowCard({
 
   if (match.isBye) {
     return (
-      <div className="border border-dashed border-[#D8E0EE] bg-[#F6F8FC] px-3.5 py-2.5 text-xs text-[#4A5878]">
+      <div className="rounded-[14px] border border-dashed border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3.5 py-2.5 text-[12px] text-[var(--text-secondary)]">
         {match.sideA ? (
           <span>
-            <strong className="text-[#101B3D]">{match.sideA.name}</strong> — Exempté (repos)
+            <strong className="text-[var(--text-primary)]">{match.sideA.name}</strong> — BYE
           </span>
         ) : (
-          <span>Emplacement exempté</span>
+          <span>BYE</span>
         )}
       </div>
     );
@@ -83,30 +87,34 @@ function MatchRowCard({
     <button
       type="button"
       onClick={() => onOpenMatch(match.id)}
-      className="w-full border border-[#D8E0EE] bg-white text-left transition-colors hover:border-[#2447E8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2447E8]"
+      className="ui-motion w-full overflow-hidden rounded-[14px] border border-[var(--separator)] bg-[var(--bg-surface)] text-left hover:border-[var(--accent-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)]"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-[#EEF2F9] bg-[#F6F8FC] px-3 py-1.5 text-[11px] font-semibold text-[#4A5878]">
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 py-1.5 text-[12px] font-semibold text-[var(--text-secondary)]">
         <span className="truncate">{label ?? `Bo${match.bestOf}`}</span>
-        <StatusIndicator state={match.state} compact />
+        <StatusIndicator state={match.state} dark compact />
       </div>
-      <div className="divide-y divide-[#EEF2F9]">
+      <div className="divide-y divide-[var(--separator)]">
         <div
-          className={`flex items-center justify-between gap-2 px-3 py-2 text-sm ${
-            sideAWin ? 'font-bold text-[#101B3D]' : 'text-[#4A5878]'
+          className={`flex items-center justify-between gap-2 px-3 py-2 text-[14px] ${
+            sideAWin
+              ? 'bg-[#34D399]/10 font-bold text-[#6EE7B7]'
+              : 'text-[var(--text-primary)]'
           }`}
         >
-          <span className="truncate">{match.sideA?.name ?? 'À déterminer'}</span>
-          <span className="font-display text-lg font-bold leading-none tabular-nums">
+          <span className="truncate">{match.sideA?.name ?? tbdLabel}</span>
+          <span className="text-[18px] font-bold leading-none tabular-nums">
             {match.scoreA}
           </span>
         </div>
         <div
-          className={`flex items-center justify-between gap-2 px-3 py-2 text-sm ${
-            sideBWin ? 'font-bold text-[#101B3D]' : 'text-[#4A5878]'
+          className={`flex items-center justify-between gap-2 px-3 py-2 text-[14px] ${
+            sideBWin
+              ? 'bg-[#34D399]/10 font-bold text-[#6EE7B7]'
+              : 'text-[var(--text-primary)]'
           }`}
         >
-          <span className="truncate">{match.sideB?.name ?? 'À déterminer'}</span>
-          <span className="font-display text-lg font-bold leading-none tabular-nums">
+          <span className="truncate">{match.sideB?.name ?? tbdLabel}</span>
+          <span className="text-[18px] font-bold leading-none tabular-nums">
             {match.scoreB}
           </span>
         </div>
@@ -135,10 +143,14 @@ export function FormatViews({
   onGenerateNextSwiss,
   onAddBrResult,
 }: FormatViewsProps) {
+  const { locale } = useLocale();
+  const ui = getUiText(locale);
+  const tbdLabel = locale === 'en' ? 'TBD' : 'À déterminer';
+
   const nodes = useMemo(() => toFormatNodes(matches), [matches]);
   const compList = useMemo(() => toCompetitionList(participants), [participants]);
 
-  // Formulaire Battle Royale
+  // Battle Royale form
   const activeParticipants = useMemo(
     () => participants.filter((p) => p.status !== 'withdrawn' && p.status !== 'disqualified'),
     [participants],
@@ -165,17 +177,29 @@ export function FormatViews({
       const chosenId = brParticipantId || activeParticipants[0]?.id;
       const chosen = activeParticipants.find((p) => p.id === chosenId);
       if (!chosen) {
-        setBrFormError('Sélectionnez un participant inscrit.');
+        setBrFormError(
+          locale === 'en'
+            ? 'Select a registered participant.'
+            : 'Sélectionnez un participant inscrit.',
+        );
         return;
       }
       const placement = Number(brPlacement);
       const kills = Number(brKills);
       if (!Number.isInteger(placement) || placement < 1) {
-        setBrFormError('Le rang doit être un entier positif (1, 2, 3…).');
+        setBrFormError(
+          locale === 'en'
+            ? 'Placement must be a positive integer (1, 2, 3…).'
+            : 'Le rang doit être un entier positif (1, 2, 3…).',
+        );
         return;
       }
       if (!Number.isInteger(kills) || kills < 0) {
-        setBrFormError('Le nombre d’éliminations doit être un entier positif ou nul.');
+        setBrFormError(
+          locale === 'en'
+            ? 'Kills must be zero or a positive integer.'
+            : 'Le nombre d’éliminations doit être un entier positif ou nul.',
+        );
         return;
       }
       onAddBrResult?.({
@@ -189,36 +213,39 @@ export function FormatViews({
 
     return (
       <div className="space-y-6">
-        <section className="border border-[#D8E0EE] bg-white p-5">
-          <h2 className="font-display text-xl font-bold text-[#101B3D]">
+        <section className="rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-5">
+          <h2 className="text-[18px] font-bold text-[var(--text-primary)]">
             {formatsText.br.scoringTitle}
           </h2>
-          <p className="mt-1 text-sm text-[#4A5878]">
+          <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
             {formatsText.br.killPointsLabel} :{' '}
-            <strong className="text-[#101B3D] tabular-nums">{killPoints}</strong> · Rangs 1 à{' '}
-            {placementTable.length} :{' '}
-            <strong className="text-[#101B3D] tabular-nums">
+            <strong className="text-[var(--text-primary)] tabular-nums">{killPoints}</strong> ·{' '}
+            {locale === 'en' ? 'Placements' : 'Rangs'} 1–{placementTable.length} :{' '}
+            <strong className="text-[var(--text-primary)] tabular-nums">
               {placementTable.join(' / ')}
             </strong>
           </p>
-          <p className="mt-1 text-xs text-[#4A5878]">{formatsText.br.clearNote}</p>
+          <p className="mt-1 text-[12px] text-[var(--text-secondary)]">{formatsText.br.clearNote}</p>
         </section>
 
         {isOwner && activeParticipants.length > 0 && (
-          <section className="border border-[#D8E0EE] bg-white p-5">
-            <h3 className="font-display mb-3 text-xl font-bold text-[#101B3D]">
+          <section className="rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-5">
+            <h3 className="mb-3 text-[18px] font-bold text-[var(--text-primary)]">
               {formatsText.br.entryTitle}
             </h3>
             <form onSubmit={handleBrSubmit} className="grid gap-3 sm:grid-cols-12 sm:items-end">
               <div className="sm:col-span-5">
-                <label htmlFor="br-player" className="mb-1 block text-xs font-medium text-[#4A5878]">
+                <label
+                  htmlFor="br-player"
+                  className="mb-1 block text-[12px] font-medium text-[var(--text-secondary)]"
+                >
                   {formatsText.br.participantLabel}
                 </label>
                 <select
                   id="br-player"
                   value={brParticipantId || activeParticipants[0]?.id || ''}
                   onChange={(e) => setBrParticipantId(e.target.value)}
-                  className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+                  className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-[14px] text-[var(--text-primary)]"
                 >
                   {activeParticipants.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -228,7 +255,10 @@ export function FormatViews({
                 </select>
               </div>
               <div className="sm:col-span-2">
-                <label htmlFor="br-rank" className="mb-1 block text-xs font-medium text-[#4A5878]">
+                <label
+                  htmlFor="br-rank"
+                  className="mb-1 block text-[12px] font-medium text-[var(--text-secondary)]"
+                >
                   {formatsText.br.placementLabel}
                 </label>
                 <input
@@ -238,11 +268,14 @@ export function FormatViews({
                   step={1}
                   value={brPlacement}
                   onChange={(e) => setBrPlacement(e.target.value)}
-                  className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm tabular-nums"
+                  className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-[14px] text-[var(--text-primary)] tabular-nums"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label htmlFor="br-kills" className="mb-1 block text-xs font-medium text-[#4A5878]">
+                <label
+                  htmlFor="br-kills"
+                  className="mb-1 block text-[12px] font-medium text-[var(--text-secondary)]"
+                >
                   {formatsText.br.killsLabel}
                 </label>
                 <input
@@ -252,66 +285,68 @@ export function FormatViews({
                   step={1}
                   value={brKills}
                   onChange={(e) => setBrKills(e.target.value)}
-                  className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm tabular-nums"
+                  className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-[14px] text-[var(--text-primary)] tabular-nums"
                 />
               </div>
               <div className="sm:col-span-3">
                 <button
                   type="submit"
                   disabled={busyAction}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 bg-[#2447E8] px-4 text-sm font-semibold text-white hover:bg-[#1B38BF] disabled:opacity-60"
+                  className="ui-motion inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-[12px] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
                 >
                   <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{formatsText.br.addBtn}</span>
                 </button>
               </div>
             </form>
-            {brFormError && <p className="mt-2 text-xs text-[#D1293D]">{brFormError}</p>}
+            {brFormError && <p className="mt-2 text-[12px] text-[#FDA4AF]">{brFormError}</p>}
           </section>
         )}
 
-        <section className="border border-[#D8E0EE] bg-white">
-          <div className="border-b border-[#D8E0EE] px-5 py-3">
-            <h3 className="font-display text-xl font-bold text-[#101B3D]">
-              {formatsText.standings.title}
+        <section className="overflow-hidden rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)]">
+          <div className="border-b border-[var(--separator)] px-5 py-3.5">
+            <h3 className="text-[18px] font-bold text-[var(--text-primary)]">
+              {ui.standings.title}
             </h3>
           </div>
           {standings.length === 0 ? (
-            <p className="p-6 text-sm text-[#4A5878]">
-              Aucun résultat de manche enregistré pour le moment.
+            <p className="p-6 text-[14px] text-[var(--text-secondary)]">
+              {locale === 'en'
+                ? 'No match results recorded yet.'
+                : 'Aucun résultat de manche enregistré pour le moment.'}
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[540px] border-collapse text-left text-sm">
+              <table className="w-full min-w-[540px] border-collapse text-left text-[14px]">
                 <thead>
-                  <tr className="border-b border-[#D8E0EE] bg-[#F6F8FC] text-xs font-semibold uppercase tracking-wide text-[#4A5878]">
-                    <th className="px-4 py-2.5">{formatsText.standings.rank}</th>
-                    <th className="px-4 py-2.5">{formatsText.standings.player}</th>
-                    <th className="px-4 py-2.5 text-right">{formatsText.br.bestRank}</th>
-                    <th className="px-4 py-2.5 text-right">{formatsText.br.placementPts}</th>
-                    <th className="px-4 py-2.5 text-right">{formatsText.br.killPts}</th>
-                    <th className="px-4 py-2.5 text-right">{formatsText.br.totalPts}</th>
+                  <tr className="border-b border-[var(--separator)] bg-[var(--bg-surface-secondary)] text-[12px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                    <th className="px-4 py-3">{ui.standings.rank}</th>
+                    <th className="px-4 py-3">{ui.standings.player}</th>
+                    <th className="px-4 py-3 text-right">{formatsText.br.bestRank}</th>
+                    <th className="px-4 py-3 text-right">{formatsText.br.placementPts}</th>
+                    <th className="px-4 py-3 text-right">{formatsText.br.killPts}</th>
+                    <th className="px-4 py-3 text-right">{formatsText.br.totalPts}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF2F9]">
+                <tbody className="divide-y divide-[var(--separator)]">
                   {standings.map((row, index) => (
-                    <tr key={row.participantId}>
-                      <td className="px-4 py-2.5 font-display text-lg font-bold text-[#101B3D] tabular-nums">
+                    <tr key={row.participantId} className="hover:bg-white/[0.02]">
+                      <td className="px-4 py-3 text-[16px] font-bold text-[var(--text-primary)] tabular-nums">
                         {index + 1}
                       </td>
-                      <td className="px-4 py-2.5 font-semibold text-[#101B3D]">
+                      <td className="px-4 py-3 font-semibold text-[var(--text-primary)]">
                         {row.displayName}
                       </td>
-                      <td className="px-4 py-2.5 text-right text-[#4A5878] tabular-nums">
+                      <td className="px-4 py-3 text-right text-[var(--text-secondary)] tabular-nums">
                         #{row.bestPlacement}
                       </td>
-                      <td className="px-4 py-2.5 text-right text-[#4A5878] tabular-nums">
+                      <td className="px-4 py-3 text-right text-[var(--text-secondary)] tabular-nums">
                         {row.placementPoints}
                       </td>
-                      <td className="px-4 py-2.5 text-right text-[#4A5878] tabular-nums">
+                      <td className="px-4 py-3 text-right text-[var(--text-secondary)] tabular-nums">
                         {row.killPoints}
                       </td>
-                      <td className="px-4 py-2.5 text-right font-display text-lg font-bold text-[#2447E8] tabular-nums">
+                      <td className="px-4 py-3 text-right text-[18px] font-bold text-[var(--accent-text)] tabular-nums">
                         {row.totalPoints}
                       </td>
                     </tr>
@@ -327,28 +362,28 @@ export function FormatViews({
 
   if (nodes.length === 0) {
     return (
-      <div className="border border-[#D8E0EE] bg-white p-8 text-center">
-        <p className="text-sm text-[#4A5878]">
-          Les rencontres seront générées dès le lancement du tournoi.
+      <div className="rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-8 text-center">
+        <p className="text-[14px] text-[var(--text-secondary)]">
+          {ui.tournaments.noBracketDesc}
         </p>
       </div>
     );
   }
 
-  // DOUBLE ÉLIMINATION
+  // DOUBLE ELIMINATION
   if (tournament.format === 'double_elim') {
     const winners = nodes.filter((m) => m.bracketSide === 'winners' || !m.bracketSide);
     const losers = nodes.filter((m) => m.bracketSide === 'losers');
     const grandFinal = nodes.filter((m) => m.bracketSide === 'grand_final');
 
-    const renderSection = (title: string, items: FormatMatchNode[], darkHeader = false) => {
+    const renderSection = (title: string, items: FormatMatchNode[], accentHeader = false) => {
       const rounds = groupByRound(items);
       if (rounds.length === 0) return null;
       return (
         <section className="space-y-3">
           <h2
-            className={`font-display text-2xl font-bold ${
-              darkHeader ? 'text-[#2447E8]' : 'text-[#101B3D]'
+            className={`text-[20px] font-bold ${
+              accentHeader ? 'text-[#F5B700]' : 'text-[var(--text-primary)]'
             }`}
           >
             {title}
@@ -357,14 +392,19 @@ export function FormatViews({
             <div className="flex min-w-max gap-5">
               {rounds.map(([roundNum, list]) => (
                 <div key={roundNum} className="w-[260px] shrink-0 space-y-3">
-                  <div className="border-b border-[#D8E0EE] pb-1.5 text-xs font-semibold uppercase tracking-wide text-[#4A5878]">
-                    {darkHeader
+                  <div className="border-b border-[var(--separator)] pb-1.5 text-[12px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                    {accentHeader
                       ? formatsText.doubleElim.grandFinalTitle
-                      : `${formatsText.standings.roundPrefix} ${roundNum}`}
+                      : `${ui.standings.roundPrefix} ${roundNum}`}
                   </div>
                   <div className="space-y-3">
                     {list.map((m) => (
-                      <MatchRowCard key={m.id} match={m} onOpenMatch={onOpenMatch} />
+                      <MatchRowCard
+                        key={m.id}
+                        match={m}
+                        tbdLabel={tbdLabel}
+                        onOpenMatch={onOpenMatch}
+                      />
                     ))}
                   </div>
                 </div>
@@ -384,7 +424,7 @@ export function FormatViews({
     );
   }
 
-  // GROUPES GSL
+  // GSL GROUPS
   if (tournament.format === 'gsl') {
     const groupsMap = new Map<number, FormatMatchNode[]>();
     for (const m of nodes) {
@@ -412,17 +452,20 @@ export function FormatViews({
             return a.position - b.position;
           });
           return (
-            <section key={gIdx} className="border border-[#D8E0EE] bg-white p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8E0EE] pb-3">
-                <h2 className="font-display text-2xl font-bold text-[#101B3D]">
+            <section
+              key={gIdx}
+              className="space-y-4 rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--separator)] pb-3">
+                <h2 className="text-[20px] font-bold text-[var(--text-primary)]">
                   {formatsText.gsl.groupPrefix} {String.fromCharCode(65 + gIdx)}
                 </h2>
-                <div className="flex flex-wrap gap-3 text-xs font-semibold">
-                  <span className="inline-flex items-center gap-1 text-[#0E7C52]">
+                <div className="flex flex-wrap gap-3 text-[12px] font-semibold">
+                  <span className="inline-flex items-center gap-1 text-[#6EE7B7]">
                     <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
                     {formatsText.gsl.qualified1} : {qualifiers.first?.name ?? '—'}
                   </span>
-                  <span className="text-[#2447E8]">
+                  <span className="text-[var(--accent-text)]">
                     {formatsText.gsl.qualified2} : {qualifiers.second?.name ?? '—'}
                   </span>
                 </div>
@@ -433,6 +476,7 @@ export function FormatViews({
                     key={m.id}
                     match={m}
                     label={roleLabel(m.matchRole)}
+                    tbdLabel={tbdLabel}
                     onOpenMatch={onOpenMatch}
                   />
                 ))}
@@ -444,85 +488,87 @@ export function FormatViews({
     );
   }
 
-  // TOUTES RONDES & SYSTÈME SUISSE
+  // ROUND ROBIN & SWISS
   const isSwiss = tournament.format === 'swiss';
   const standings = computeRoundRobinOrSwissStandings(compList, nodes);
   const rounds = groupByRound(nodes);
 
   return (
     <div className="space-y-6">
-      <section className="border border-[#D8E0EE] bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D8E0EE] px-5 py-3">
-          <h2 className="font-display text-xl font-bold text-[#101B3D]">
-            {formatsText.standings.title}
+      <section className="overflow-hidden rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--separator)] px-5 py-3.5">
+          <h2 className="text-[18px] font-bold text-[var(--text-primary)]">
+            {ui.standings.title}
           </h2>
           {isSwiss && isOwner && onGenerateNextSwiss && (
             <button
               type="button"
               disabled={busyAction}
               onClick={onGenerateNextSwiss}
-              className="inline-flex min-h-[40px] items-center gap-1.5 bg-[#2447E8] px-4 text-xs font-semibold text-white hover:bg-[#1B38BF] disabled:opacity-50"
+              className="ui-motion inline-flex min-h-[42px] items-center gap-1.5 rounded-[12px] bg-[var(--accent)] px-4 text-[13px] font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{formatsText.standings.nextSwissRound}</span>
+              <span>{ui.standings.nextSwissRound}</span>
             </button>
           )}
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[600px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[600px] border-collapse text-left text-[14px]">
             <thead>
-              <tr className="border-b border-[#D8E0EE] bg-[#F6F8FC] text-xs font-semibold uppercase tracking-wide text-[#4A5878]">
-                <th className="px-4 py-2.5">{formatsText.standings.rank}</th>
-                <th className="px-4 py-2.5">{formatsText.standings.player}</th>
-                <th className="px-3 py-2.5 text-right">{formatsText.standings.played}</th>
-                <th className="px-3 py-2.5 text-right">{formatsText.standings.wins}</th>
-                <th className="px-3 py-2.5 text-right">{formatsText.standings.draws}</th>
-                <th className="px-3 py-2.5 text-right">{formatsText.standings.losses}</th>
-                <th className="px-3 py-2.5 text-right">{formatsText.standings.diff}</th>
+              <tr className="border-b border-[var(--separator)] bg-[var(--bg-surface-secondary)] text-[12px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                <th className="px-4 py-3">{ui.standings.rank}</th>
+                <th className="px-4 py-3">{ui.standings.player}</th>
+                <th className="px-3 py-3 text-right">{ui.standings.played}</th>
+                <th className="px-3 py-3 text-right">{ui.standings.wins}</th>
+                <th className="px-3 py-3 text-right">{ui.standings.draws}</th>
+                <th className="px-3 py-3 text-right">{ui.standings.losses}</th>
+                <th className="px-3 py-3 text-right">{ui.standings.diff}</th>
                 {isSwiss && (
                   <>
-                    <th className="px-3 py-2.5 text-right">{formatsText.standings.buchholz}</th>
-                    <th className="px-3 py-2.5 text-right">
+                    <th className="px-3 py-3 text-right">{formatsText.standings.buchholz}</th>
+                    <th className="px-3 py-3 text-right">
                       {formatsText.standings.sonnebornBerger}
                     </th>
                   </>
                 )}
-                <th className="px-4 py-2.5 text-right">{formatsText.standings.score}</th>
+                <th className="px-4 py-3 text-right">{ui.standings.score}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF2F9]">
+            <tbody className="divide-y divide-[var(--separator)]">
               {standings.map((row, index) => (
-                <tr key={row.participantId}>
-                  <td className="px-4 py-2.5 font-display text-lg font-bold text-[#101B3D] tabular-nums">
+                <tr key={row.participantId} className="hover:bg-white/[0.02]">
+                  <td className="px-4 py-3 text-[16px] font-bold text-[var(--text-primary)] tabular-nums">
                     {index + 1}
                   </td>
-                  <td className="px-4 py-2.5 font-semibold text-[#101B3D]">{row.name}</td>
-                  <td className="px-3 py-2.5 text-right text-[#4A5878] tabular-nums">
+                  <td className="px-4 py-3 font-semibold text-[var(--text-primary)]">
+                    {row.name}
+                  </td>
+                  <td className="px-3 py-3 text-right text-[var(--text-secondary)] tabular-nums">
                     {row.played}
                   </td>
-                  <td className="px-3 py-2.5 text-right text-[#0E7C52] tabular-nums">
+                  <td className="px-3 py-3 text-right font-semibold text-[#6EE7B7] tabular-nums">
                     {row.wins}
                   </td>
-                  <td className="px-3 py-2.5 text-right text-[#4A5878] tabular-nums">
+                  <td className="px-3 py-3 text-right text-[var(--text-secondary)] tabular-nums">
                     {row.draws}
                   </td>
-                  <td className="px-3 py-2.5 text-right text-[#D1293D] tabular-nums">
+                  <td className="px-3 py-3 text-right font-semibold text-[#FDA4AF] tabular-nums">
                     {row.losses}
                   </td>
-                  <td className="px-3 py-2.5 text-right text-[#4A5878] tabular-nums">
+                  <td className="px-3 py-3 text-right text-[var(--text-secondary)] tabular-nums">
                     {row.diff >= 0 ? `+${row.diff}` : row.diff}
                   </td>
                   {isSwiss && (
                     <>
-                      <td className="px-3 py-2.5 text-right text-[#4A5878] tabular-nums">
+                      <td className="px-3 py-3 text-right text-[var(--text-secondary)] tabular-nums">
                         {row.buchholz.toFixed(1)}
                       </td>
-                      <td className="px-3 py-2.5 text-right text-[#4A5878] tabular-nums">
+                      <td className="px-3 py-3 text-right text-[var(--text-secondary)] tabular-nums">
                         {row.sonnebornBerger.toFixed(1)}
                       </td>
                     </>
                   )}
-                  <td className="px-4 py-2.5 text-right font-display text-lg font-bold text-[#2447E8] tabular-nums">
+                  <td className="px-4 py-3 text-right text-[18px] font-bold text-[var(--accent-text)] tabular-nums">
                     {row.score}
                   </td>
                 </tr>
@@ -533,18 +579,23 @@ export function FormatViews({
       </section>
 
       <section className="space-y-4">
-        <h2 className="font-display text-2xl font-bold text-[#101B3D]">
-          {formatsText.standings.scheduleTitle}
+        <h2 className="text-[20px] font-bold text-[var(--text-primary)]">
+          {ui.standings.scheduleTitle}
         </h2>
         <div className="space-y-5">
           {rounds.map(([roundNum, list]) => (
             <div key={roundNum} className="space-y-2.5">
-              <div className="border-b border-[#D8E0EE] pb-1 text-xs font-semibold uppercase tracking-wide text-[#4A5878]">
-                {formatsText.standings.roundPrefix} {roundNum}
+              <div className="border-b border-[var(--separator)] pb-1 text-[12px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                {ui.standings.roundPrefix} {roundNum}
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {list.map((m) => (
-                  <MatchRowCard key={m.id} match={m} onOpenMatch={onOpenMatch} />
+                  <MatchRowCard
+                    key={m.id}
+                    match={m}
+                    tbdLabel={tbdLabel}
+                    onOpenMatch={onOpenMatch}
+                  />
                 ))}
               </div>
             </div>

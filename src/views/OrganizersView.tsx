@@ -66,7 +66,7 @@ export function OrganizersView({ user, onNavigate, onCreateSpace }: OrganizersVi
   return (
     <div className="space-y-12">
       {/* Accroche */}
-      <section className="border border-[#D8E0EE] bg-[#101B3D] p-8 text-white sm:p-12">
+      <section className="border border-[var(--separator)] bg-[#0B1E5B] p-8 text-white sm:p-12">
         <div className="max-w-3xl space-y-5">
           <h1 className="font-display text-4xl font-bold leading-tight sm:text-5xl">
             {organizersText.pageTitle}
@@ -78,7 +78,7 @@ export function OrganizersView({ user, onNavigate, onCreateSpace }: OrganizersVi
             <button
               type="button"
               onClick={() => (user ? onCreateSpace() : onNavigate('account'))}
-              className="inline-flex min-h-[46px] items-center gap-2 bg-[#FFC21A] px-6 py-2.5 text-sm font-bold text-[#101B3D] hover:bg-[#e5ad12]"
+              className="inline-flex min-h-[46px] items-center gap-2 bg-[#F5B700] px-6 py-2.5 text-sm font-bold text-[#070B14] hover:bg-[#eab308]"
             >
               <span>{organizersText.ctaPrimary}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -96,17 +96,17 @@ export function OrganizersView({ user, onNavigate, onCreateSpace }: OrganizersVi
 
       {/* Trois bénéfices */}
       <section className="space-y-5">
-        <h2 className="font-display text-3xl font-bold text-[#101B3D]">
+        <h2 className="font-display text-3xl font-bold text-[var(--text-primary)]">
           {organizersText.benefitsTitle}
         </h2>
         <div className="grid gap-6 md:grid-cols-3">
           {organizersText.benefits.map((item, idx) => (
-            <article key={item.title} className="border border-[#D8E0EE] bg-white p-6">
-              <div className="font-display mb-2 text-2xl font-bold text-[#2447E8] tabular-nums">
+            <article key={item.title} className="rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] p-6">
+              <div className="font-display mb-2 text-2xl font-bold text-[var(--accent-text)] tabular-nums">
                 0{idx + 1}
               </div>
-              <h3 className="font-display text-xl font-bold text-[#101B3D]">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#4A5878]">{item.description}</p>
+              <h3 className="font-display text-xl font-bold text-[var(--text-primary)]">{item.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">{item.description}</p>
             </article>
           ))}
         </div>
@@ -114,15 +114,15 @@ export function OrganizersView({ user, onNavigate, onCreateSpace }: OrganizersVi
 
       {/* Trois cas d'usage */}
       <section className="space-y-5">
-        <h2 className="font-display text-3xl font-bold text-[#101B3D]">
+        <h2 className="font-display text-3xl font-bold text-[var(--text-primary)]">
           {organizersText.useCasesTitle}
         </h2>
-        <div className="divide-y divide-[#D8E0EE] border border-[#D8E0EE] bg-white md:grid md:grid-cols-3 md:divide-x md:divide-y-0">
+        <div className="divide-y divide-[var(--separator)] rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] md:grid md:grid-cols-3 md:divide-x md:divide-y-0">
           {organizersText.useCases.map((item) => (
             <div key={item.title} className="p-6">
-              <Trophy className="mb-3 h-5 w-5 text-[#0E7C52]" aria-hidden="true" />
-              <h3 className="font-display text-xl font-bold text-[#101B3D]">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#4A5878]">{item.description}</p>
+              <Trophy className="mb-3 h-5 w-5 text-[#6EE7B7]" aria-hidden="true" />
+              <h3 className="font-display text-xl font-bold text-[var(--text-primary)]">{item.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">{item.description}</p>
             </div>
           ))}
         </div>
@@ -130,20 +130,20 @@ export function OrganizersView({ user, onNavigate, onCreateSpace }: OrganizersVi
 
       {/* FAQ */}
       <section className="space-y-5">
-        <h2 className="font-display text-3xl font-bold text-[#101B3D]">
+        <h2 className="font-display text-3xl font-bold text-[var(--text-primary)]">
           {organizersText.faqTitle}
         </h2>
-        <div className="divide-y divide-[#D8E0EE] border border-[#D8E0EE] bg-white">
+        <div className="divide-y divide-[var(--separator)] rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)]">
           {organizersText.faq.map((entry) => (
             <details key={entry.question} className="group">
-              <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-semibold text-[#101B3D] hover:bg-[#F6F8FC]">
+              <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-surface-secondary)]">
                 <span>{entry.question}</span>
                 <ChevronDown
-                  className="h-4 w-4 shrink-0 text-[#4A5878] transition-transform group-open:rotate-180"
+                  className="h-4 w-4 shrink-0 text-[var(--text-secondary)] transition-transform group-open:rotate-180"
                   aria-hidden="true"
                 />
               </summary>
-              <div className="border-t border-[#EEF2F9] px-5 py-4 text-sm leading-relaxed text-[#4A5878]">
+              <div className="border-t border-[var(--separator)] px-5 py-4 text-sm leading-relaxed text-[var(--text-secondary)]">
                 {entry.answer}
               </div>
             </details>
@@ -152,19 +152,19 @@ export function OrganizersView({ user, onNavigate, onCreateSpace }: OrganizersVi
       </section>
 
       {/* Contact */}
-      <section className="border border-[#D8E0EE] bg-white p-6 sm:p-8">
-        <h2 className="font-display text-3xl font-bold text-[#101B3D]">
+      <section className="rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] p-6 sm:p-8">
+        <h2 className="font-display text-3xl font-bold text-[var(--text-primary)]">
           {organizersText.contactTitle}
         </h2>
-        <p className="mt-1 text-sm text-[#4A5878]">{organizersText.contactSubtitle}</p>
+        <p className="mt-1 text-sm text-[var(--text-secondary)]">{organizersText.contactSubtitle}</p>
 
         {!user ? (
-          <div className="mt-5 flex flex-col gap-3 border border-[#D8E0EE] bg-[#F6F8FC] p-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-[#4A5878]">{organizersText.contactSignInHint}</p>
+          <div className="mt-5 flex flex-col gap-3 rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] p-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-[var(--text-secondary)]">{organizersText.contactSignInHint}</p>
             <button
               type="button"
               onClick={() => onNavigate('account')}
-              className="min-h-[44px] shrink-0 bg-[#2447E8] px-5 text-sm font-semibold text-white hover:bg-[#1B38BF]"
+              className="min-h-[44px] shrink-0 bg-[var(--accent)] px-5 text-sm font-semibold text-white hover:bg-[#1D4ED8]"
             >
               Se connecter avec Google
             </button>
@@ -172,16 +172,16 @@ export function OrganizersView({ user, onNavigate, onCreateSpace }: OrganizersVi
         ) : sent ? (
           <div
             role="status"
-            className="mt-5 flex items-center gap-2.5 border border-[#0E7C52]/40 bg-[#0E7C52]/8 px-4 py-3 text-sm font-medium text-[#101B3D]"
+            className="mt-5 flex items-center gap-2.5 border border-[#34D399]/40 bg-[#34D399]/10 px-4 py-3 text-sm font-medium text-[var(--text-primary)]"
           >
-            <CheckCircle2 className="h-5 w-5 shrink-0 text-[#0E7C52]" aria-hidden="true" />
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-[#6EE7B7]" aria-hidden="true" />
             <span>{organizersText.contactSent}</span>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="org-name" className="mb-1 block text-xs font-medium text-[#4A5878]">
+                <label htmlFor="org-name" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                   {organizersText.contactFields.name}
                 </label>
                 <input
@@ -189,11 +189,11 @@ export function OrganizersView({ user, onNavigate, onCreateSpace }: OrganizersVi
                   type="text"
                   value={senderName}
                   onChange={(e) => setSenderName(e.target.value)}
-                  className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+                  className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm"
                 />
               </div>
               <div>
-                <label htmlFor="org-email" className="mb-1 block text-xs font-medium text-[#4A5878]">
+                <label htmlFor="org-email" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                   {organizersText.contactFields.email}
                 </label>
                 <input
@@ -201,12 +201,12 @@ export function OrganizersView({ user, onNavigate, onCreateSpace }: OrganizersVi
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+                  className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm"
                 />
               </div>
             </div>
             <div>
-              <label htmlFor="org-subject" className="mb-1 block text-xs font-medium text-[#4A5878]">
+              <label htmlFor="org-subject" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                 {organizersText.contactFields.subject}
               </label>
               <input
@@ -214,11 +214,11 @@ export function OrganizersView({ user, onNavigate, onCreateSpace }: OrganizersVi
                 type="text"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+                className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm"
               />
             </div>
             <div>
-              <label htmlFor="org-message" className="mb-1 block text-xs font-medium text-[#4A5878]">
+              <label htmlFor="org-message" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                 {organizersText.contactFields.message}
               </label>
               <textarea
@@ -226,14 +226,14 @@ export function OrganizersView({ user, onNavigate, onCreateSpace }: OrganizersVi
                 rows={4}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="w-full border border-[#D8E0EE] bg-[#F6F8FC] p-3 text-sm"
+                className="w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] p-3 text-sm"
               />
             </div>
-            {error && <p className="text-sm text-[#D1293D]">{error}</p>}
+            {error && <p className="text-sm text-[#FDA4AF]">{error}</p>}
             <button
               type="submit"
               disabled={submitting}
-              className="min-h-[44px] bg-[#2447E8] px-6 text-sm font-semibold text-white hover:bg-[#1B38BF] disabled:opacity-60"
+              className="min-h-[44px] bg-[var(--accent)] px-6 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
             >
               {submitting
                 ? organizersText.contactFields.sending

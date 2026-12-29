@@ -31,14 +31,14 @@ export function SpaceStatsPanel({ tournaments }: { tournaments: TournamentDoc[] 
 
   if (tournaments.length === 0) {
     return (
-      <div className="border border-[#D8E0EE] bg-white p-6 text-sm text-[#4A5878]">
+      <div className="rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] p-6 text-sm text-[var(--text-secondary)]">
         {spaceEnhancementsText.statsEmpty}
       </div>
     );
   }
 
   if (loading || !stats) {
-    return <p className="text-sm text-[#4A5878]">Calcul des statistiques…</p>;
+    return <p className="text-sm text-[var(--text-secondary)]">Calcul des statistiques…</p>;
   }
 
   const cards = [
@@ -54,14 +54,14 @@ export function SpaceStatsPanel({ tournaments }: { tournaments: TournamentDoc[] 
 
   return (
     <section className="space-y-4">
-      <h2 className="font-display text-2xl font-bold text-[#101B3D]">
+      <h2 className="font-display text-2xl font-bold text-[var(--text-primary)]">
         {spaceEnhancementsText.statsTitle}
       </h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((c) => (
-          <div key={c.label} className="border border-[#D8E0EE] bg-white p-5">
-            <div className="text-xs font-medium text-[#4A5878]">{c.label}</div>
-            <div className="font-display mt-1 text-3xl font-bold text-[#101B3D] tabular-nums">
+          <div key={c.label} className="rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] p-5">
+            <div className="text-xs font-medium text-[var(--text-secondary)]">{c.label}</div>
+            <div className="font-display mt-1 text-3xl font-bold text-[var(--text-primary)] tabular-nums">
               {c.value}
             </div>
           </div>
@@ -151,14 +151,14 @@ export function SpaceSponsorsAndThemePanel({
 
   return (
     <div className="space-y-6">
-      <form onSubmit={handleSave} className="space-y-6 border border-[#D8E0EE] bg-white p-6">
+      <form onSubmit={handleSave} className="space-y-6 rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] p-6">
         <div className="space-y-3">
-          <h2 className="font-display text-2xl font-bold text-[#101B3D]">
+          <h2 className="font-display text-2xl font-bold text-[var(--text-primary)]">
             {spaceEnhancementsText.themeTitle}
           </h2>
           <div className="grid max-w-md gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="th-prim" className="mb-1 block text-xs font-medium text-[#4A5878]">
+              <label htmlFor="th-prim" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                 Couleur principale
               </label>
               <input
@@ -166,11 +166,11 @@ export function SpaceSponsorsAndThemePanel({
                 type="color"
                 value={primaryColor}
                 onChange={(e) => setPrimaryColor(e.target.value)}
-                className="h-[44px] w-full cursor-pointer border border-[#D8E0EE] bg-[#F6F8FC] p-1"
+                className="h-[44px] w-full cursor-pointer rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] p-1"
               />
             </div>
             <div>
-              <label htmlFor="th-acc" className="mb-1 block text-xs font-medium text-[#4A5878]">
+              <label htmlFor="th-acc" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                 Couleur d’accent
               </label>
               <input
@@ -178,29 +178,29 @@ export function SpaceSponsorsAndThemePanel({
                 type="color"
                 value={accentColor}
                 onChange={(e) => setAccentColor(e.target.value)}
-                className="h-[44px] w-full cursor-pointer border border-[#D8E0EE] bg-[#F6F8FC] p-1"
+                className="h-[44px] w-full cursor-pointer rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] p-1"
               />
             </div>
           </div>
         </div>
 
-        <div className="space-y-3 border-t border-[#D8E0EE] pt-5">
-          <h3 className="font-display text-xl font-bold text-[#101B3D]">
+        <div className="space-y-3 border-t border-[var(--separator)] pt-5">
+          <h3 className="font-display text-xl font-bold text-[var(--text-primary)]">
             {spaceEnhancementsText.sponsorsTitle}
           </h3>
           {sponsors.length > 0 && (
-            <ul className="divide-y divide-[#EEF2F9] border border-[#D8E0EE]">
+            <ul className="divide-y divide-[var(--separator)] border border-[var(--separator)]">
               {sponsors.map((s, idx) => (
                 <li key={`${s.name}-${idx}`} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                   <div className="min-w-0">
-                    <div className="font-semibold text-[#101B3D]">{s.name}</div>
-                    {s.tagline && <div className="text-xs text-[#4A5878]">{s.tagline}</div>}
+                    <div className="font-semibold text-[var(--text-primary)]">{s.name}</div>
+                    {s.tagline && <div className="text-xs text-[var(--text-secondary)]">{s.tagline}</div>}
                     {s.websiteUrl && (
                       <a
                         href={s.websiteUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs text-[#2447E8] hover:underline"
+                        className="inline-flex items-center gap-1 text-xs text-[var(--accent-text)] hover:underline"
                       >
                         <span>{s.websiteUrl}</span>
                         <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -211,7 +211,7 @@ export function SpaceSponsorsAndThemePanel({
                     type="button"
                     onClick={() => setSponsors((prev) => prev.filter((_, i) => i !== idx))}
                     aria-label={`${spaceEnhancementsText.sponsorsRemove} ${s.name}`}
-                    className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center border border-[#D8E0EE] text-[#4A5878] hover:border-[#D1293D] hover:text-[#D1293D]"
+                    className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center border border-[var(--separator)] text-[var(--text-secondary)] hover:border-[#FB7185]/50 hover:text-[#FDA4AF]"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -226,26 +226,26 @@ export function SpaceSponsorsAndThemePanel({
               value={spName}
               onChange={(e) => setSpName(e.target.value)}
               placeholder="Nom du sponsor"
-              className="min-h-[42px] border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm sm:col-span-3"
+              className="min-h-[42px] rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm sm:col-span-3"
             />
             <input
               type="url"
               value={spUrl}
               onChange={(e) => setSpUrl(e.target.value)}
               placeholder="https://site-partenaire.com"
-              className="min-h-[42px] border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm sm:col-span-4"
+              className="min-h-[42px] rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm sm:col-span-4"
             />
             <input
               type="text"
               value={spTagline}
               onChange={(e) => setSpTagline(e.target.value)}
               placeholder="Accroche courte"
-              className="min-h-[42px] border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm sm:col-span-3"
+              className="min-h-[42px] rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm sm:col-span-3"
             />
             <button
               type="button"
               onClick={handleAddSponsor}
-              className="inline-flex min-h-[42px] items-center justify-center gap-1 border border-[#101B3D] bg-white px-3 text-xs font-semibold text-[#101B3D] hover:bg-[#F6F8FC] sm:col-span-2"
+              className="inline-flex min-h-[42px] items-center justify-center gap-1 rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-surface-secondary)] sm:col-span-2"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Ajouter</span>
@@ -253,36 +253,36 @@ export function SpaceSponsorsAndThemePanel({
           </div>
         </div>
 
-        {error && <p className="text-sm text-[#D1293D]">{error}</p>}
-        {saved && <p className="text-sm font-medium text-[#0E7C52]">{spaceEnhancementsText.themeSaved}</p>}
+        {error && <p className="text-sm text-[#FDA4AF]">{error}</p>}
+        {saved && <p className="text-sm font-medium text-[#6EE7B7]">{spaceEnhancementsText.themeSaved}</p>}
 
         <button
           type="submit"
           disabled={saving}
-          className="min-h-[44px] bg-[#2447E8] px-6 text-sm font-semibold text-white hover:bg-[#1B38BF] disabled:opacity-60"
+          className="min-h-[44px] bg-[var(--accent)] px-6 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
         >
           {saving ? 'Enregistrement…' : spaceEnhancementsText.themeSaveBtn}
         </button>
       </form>
 
       {tournaments.length > 0 && (
-        <section className="space-y-3 border border-[#D8E0EE] bg-white p-6">
-          <h3 className="font-display text-xl font-bold text-[#101B3D]">
+        <section className="space-y-3 rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] p-6">
+          <h3 className="font-display text-xl font-bold text-[var(--text-primary)]">
             {spaceEnhancementsText.embedTitle}
           </h3>
-          <p className="text-sm text-[#4A5878]">{spaceEnhancementsText.embedHint}</p>
-          <ul className="divide-y divide-[#EEF2F9]">
+          <p className="text-sm text-[var(--text-secondary)]">{spaceEnhancementsText.embedHint}</p>
+          <ul className="divide-y divide-[var(--separator)]">
             {tournaments.map((t) => (
               <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
-                <span className="font-medium text-[#101B3D]">{t.name}</span>
+                <span className="font-medium text-[var(--text-primary)]">{t.name}</span>
                 <button
                   type="button"
                   onClick={() => void handleCopyEmbed(t.id)}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 border border-[#D8E0EE] px-3 text-xs font-semibold text-[#101B3D] hover:border-[#101B3D]"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 border border-[var(--separator)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--separator)]"
                 >
                   {copiedId === t.id ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-[#0E7C52]" aria-hidden="true" />
+                      <Check className="h-3.5 w-3.5 text-[#6EE7B7]" aria-hidden="true" />
                       <span>{spaceEnhancementsText.embedCopied}</span>
                     </>
                   ) : (
@@ -332,25 +332,25 @@ export function SpaceTicketsPanel({
   };
 
   if (loading) {
-    return <p className="text-sm text-[#4A5878]">Chargement…</p>;
+    return <p className="text-sm text-[var(--text-secondary)]">Chargement…</p>;
   }
 
   return (
     <section className="space-y-4">
-      <h2 className="font-display text-2xl font-bold text-[#101B3D]">
+      <h2 className="font-display text-2xl font-bold text-[var(--text-primary)]">
         {spaceEnhancementsText.ticketsTitle}
       </h2>
       {tickets.length === 0 ? (
-        <div className="border border-[#D8E0EE] bg-white p-6 text-sm text-[#4A5878]">
+        <div className="rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] p-6 text-sm text-[var(--text-secondary)]">
           {spaceEnhancementsText.ticketsEmpty}
         </div>
       ) : (
-        <ul className="divide-y divide-[#D8E0EE] border border-[#D8E0EE] bg-white">
+        <ul className="divide-y divide-[var(--separator)] rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)]">
           {tickets.map((t) => (
             <li key={t.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <div className="font-semibold text-[#101B3D]">{t.subject}</div>
-                <p className="mt-1 text-xs text-[#4A5878]">{t.body}</p>
+                <div className="font-semibold text-[var(--text-primary)]">{t.subject}</div>
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">{t.body}</p>
               </div>
               <select
                 aria-label={`Statut du ticket ${t.subject}`}
@@ -362,7 +362,7 @@ export function SpaceTicketsPanel({
                     organizerUid,
                   )
                 }
-                className="min-h-[40px] shrink-0 border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-xs font-semibold"
+                className="min-h-[40px] shrink-0 rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-xs font-semibold"
               >
                 {(Object.keys(STATUS_LABELS) as TicketStatus[]).map((st) => (
                   <option key={st} value={st}>

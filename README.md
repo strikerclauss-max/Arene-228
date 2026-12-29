@@ -1,9 +1,16 @@
 # Arène 228
 
-A lightweight, mobile-friendly e-sports tournament manager for organizing competitions, generating brackets, tracking group standings, and managing match results in real time.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-arene--228.vercel.app-2563EB?style=flat-square)](https://arene-228.vercel.app/)
+[![MIT License](https://img.shields.io/badge/License-MIT-34D399?style=flat-square)](LICENSE)
+[![Tests Passing](https://img.shields.io/badge/Tests-Passing-34D399?style=flat-square)](#running-tests--security-rules-checks)
+
+A lightweight, mobile-friendly e-sports tournament manager for organizing competitions, generating brackets, tracking group standings, exporting match sheets, and validating results in real time.
 
 ## Features
 
+- **Dark-Mode E-Sports Stadium UI**: Crisp high-contrast dark theme designed mobile-first with large touch targets, tabular scores, clear status indicators, and accessible color contrast.
+- **Bilingual Interface (EN / FR)**: Instant language switcher in the navigation bar allowing international users to browse in English while local organizers operate in French.
+- **Data Export (CSV & JSON)**: One-click download directly from any tournament page for **Standings (CSV)**, **Match Sheet (CSV)** with formula-injection protection, and **Full Backup (JSON)**.
 - **Multiple Tournament Formats**: Supports Single Elimination (with optional third-place match), Double Elimination, Round Robin, Swiss System (with Buchholz and Sonneborn-Berger tiebreakers), GSL 4-player Groups, and configurable Battle Royale formats.
 - **Participant Lifecycle & Seeding**: Handles registration, automatic waitlists, check-in windows, manual or competitive seeding, row/global locks, shuffling respecting locks, and multi-step undo.
 - **Real-Time Match Room**: Includes ready-checks, game codes, map/choice veto bans, score reporting with optional `https://` proof links, automatic dispute detection, match chat, and organizer intervention requests.
@@ -11,7 +18,7 @@ A lightweight, mobile-friendly e-sports tournament manager for organizing compet
 - **Organizer Spaces & Analytics**: Create dedicated spaces with custom colors, sponsor links, live participation statistics (check-in rate, forfeits, disputes, unique and returning players), and a chrome-free read-only embed link (`?view=tournaments&tournament=<id>&embed=1`).
 - **Seasonal Elo Rankings (Ladders)**: Track ongoing community ladders starting at 1000 Elo (K = 32) with game filters, close-opponent suggestions, match recording, and season resets with archiving.
 - **Accounts & Privacy**: Google Sign-In via Firebase Authentication with separate public player profiles and private account details.
-- **Mobile-First & Offline Ready**: Built as a Progressive Web App (PWA) with install support, offline status indicator, responsive mobile/desktop navigation, and automatic light/dark mode.
+- **Mobile-First & Offline Ready**: Built as a Progressive Web App (PWA) with install support, offline status indicator, and responsive mobile/desktop navigation.
 - **Currency Formatting**: Displays prize pool and entry text in FCFA (integers, no decimals). Online payment processing is marked as coming soon.
 
 ## Tech Stack
@@ -26,12 +33,12 @@ A lightweight, mobile-friendly e-sports tournament manager for organizing compet
 ```text
 ├── public/                 # Static icons and PWA assets
 ├── src/
-│   ├── components/         # App shell, brackets, match room, seeding, modals
+│   ├── components/         # App shell, brackets, export menu, match room, seeding, modals
 │   ├── data/               # Supported games catalog
-│   ├── domain/             # Pure tournament logic, formats, Elo, stats, and unit tests
+│   ├── domain/             # Pure tournament logic, formats, Elo, stats, CSV/JSON export, and unit tests
 │   ├── firebase/           # Firebase initialization and Firestore service modules
 │   ├── hooks/              # Online status and PWA install hooks
-│   ├── i18n/               # UI copy modules (French)
+│   ├── i18n/               # Bilingual UI dictionaries (EN / FR) and locale context
 │   └── views/              # Home, Tournaments, Detail, Rankings, Spaces, Organizers, Payments, Profile
 ├── firestore.rules         # Cloud Firestore security rules
 ├── index.html              # Application entry HTML and metadata
@@ -82,15 +89,10 @@ A lightweight, mobile-friendly e-sports tournament manager for organizing compet
 
 ### Running Tests & Security Rules Checks
 
-Run the domain logic unit tests:
+Run all domain logic unit tests (including bracket generation, seeding, lifecycle, match room, formats, Elo/stats, and CSV/JSON export):
 
 ```bash
-npx tsx --test \
-  src/domain/competition.test.ts \
-  src/domain/tournamentLifecycle.test.ts \
-  src/domain/matchRoom.test.ts \
-  src/domain/formats.test.ts \
-  src/domain/step5.test.ts
+npm test
 ```
 
 Validate the Firestore security rules:
@@ -107,7 +109,7 @@ npx eslint firestore.rules
    npm run build
    ```
 
-2. Deploy the contents of `dist/` to any static hosting provider (such as Firebase Hosting, Netlify, Vercel, or Cloudflare Pages) configured to rewrite unknown routes to `index.html`.
+2. Deploy the contents of `dist/` to any static hosting provider (such as Vercel, Firebase Hosting, Netlify, or Cloudflare Pages) configured to rewrite unknown routes to `index.html`.
 
 3. Deploy `firestore.rules` to your Firebase project:
 
@@ -119,7 +121,7 @@ npx eslint firestore.rules
 
 ## Contributing
 
-Arène 228 is built for grassroots gaming communities and welcomes bug reports, test improvements, and pull requests. Please review [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before getting started.
+Arène 228 is built for grassroots gaming communities and welcomes bug reports, test improvements, translations, and pull requests. Please review [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before getting started.
 
 ## License
 

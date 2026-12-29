@@ -155,25 +155,25 @@ export function CreateTournamentModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="wizard-title"
-      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-[#101B3D]/60 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/75 backdrop-blur-sm p-0 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto border border-[#D8E0EE] bg-white p-6 text-[#101B3D]"
+        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] p-6 text-[var(--text-primary)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-5 flex items-start justify-between gap-4 border-b border-[#D8E0EE] pb-4">
+        <div className="mb-5 flex items-start justify-between gap-4 border-b border-[var(--separator)] pb-4">
           <div>
             <h2 id="wizard-title" className="font-display text-3xl font-bold">
               {tournamentsText.wizard.title}
             </h2>
-            <p className="mt-1 text-sm text-[#4A5878]">{tournamentsText.wizard.subtitle}</p>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">{tournamentsText.wizard.subtitle}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={tournamentsText.wizard.cancel}
-            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center border border-[#D8E0EE] hover:bg-[#F6F8FC]"
+            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center border border-[var(--separator)] hover:bg-[var(--bg-surface-secondary)]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -181,11 +181,11 @@ export function CreateTournamentModal({
 
         {spaces.length === 0 ? (
           <div className="space-y-4 py-4">
-            <p className="text-sm text-[#4A5878]">{tournamentsText.wizard.noSpaceNotice}</p>
+            <p className="text-sm text-[var(--text-secondary)]">{tournamentsText.wizard.noSpaceNotice}</p>
             <button
               type="button"
               onClick={onNeedSpace}
-              className="min-h-[46px] bg-[#2447E8] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1B38BF]"
+              className="min-h-[46px] bg-[var(--accent)] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8]"
             >
               {tournamentsText.wizard.goCreateSpace}
             </button>
@@ -201,7 +201,7 @@ export function CreateTournamentModal({
                   id="wz-space"
                   value={spaceId}
                   onChange={(e) => setSpaceId(e.target.value)}
-                  className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+                  className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm"
                 >
                   {spaces.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -222,7 +222,7 @@ export function CreateTournamentModal({
                   id="wz-game"
                   value={gameId}
                   onChange={(e) => setGameId(e.target.value)}
-                  className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+                  className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm"
                 >
                   {GAMES_CATALOG.map((game) => (
                     <option key={game.id} value={game.id}>
@@ -230,7 +230,7 @@ export function CreateTournamentModal({
                     </option>
                   ))}
                 </select>
-                {errors.gameId && <p className="mt-1 text-xs text-[#D1293D]">{errors.gameId}</p>}
+                {errors.gameId && <p className="mt-1 text-xs text-[#FDA4AF]">{errors.gameId}</p>}
               </div>
 
               <div>
@@ -241,7 +241,7 @@ export function CreateTournamentModal({
                   id="wz-team-size"
                   value={teamSize}
                   onChange={(e) => setTeamSize(Number(e.target.value))}
-                  className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+                  className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm"
                 >
                   {[1, 2, 3, 4, 5].map((size) => (
                     <option key={size} value={size}>
@@ -262,9 +262,9 @@ export function CreateTournamentModal({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={tournamentsText.wizard.namePlaceholder}
-                className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+                className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm"
               />
-              {errors.name && <p className="mt-1 text-xs text-[#D1293D]">{errors.name}</p>}
+              {errors.name && <p className="mt-1 text-xs text-[#FDA4AF]">{errors.name}</p>}
             </div>
 
             <div>
@@ -276,22 +276,22 @@ export function CreateTournamentModal({
                 type="datetime-local"
                 value={startsAtLocal}
                 onChange={(e) => setStartsAtLocal(e.target.value)}
-                className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+                className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm"
               />
-              <p className="mt-1 text-xs text-[#4A5878]">{tournamentsText.wizard.timezoneNote}</p>
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">{tournamentsText.wizard.timezoneNote}</p>
               {errors.startsAtLocal && (
-                <p className="mt-1 text-xs text-[#D1293D]">{errors.startsAtLocal}</p>
+                <p className="mt-1 text-xs text-[#FDA4AF]">{errors.startsAtLocal}</p>
               )}
             </div>
 
             {/* Réglages avancés repliés */}
-            <details className="border border-[#D8E0EE] bg-[#F6F8FC]">
-              <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-[#101B3D]">
+            <details className="rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)]">
+              <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-[var(--text-primary)]">
                 <span>{tournamentsText.wizard.advancedToggle}</span>
-                <ChevronDown className="h-4 w-4 shrink-0 text-[#4A5878]" aria-hidden="true" />
+                <ChevronDown className="h-4 w-4 shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
               </summary>
 
-              <div className="space-y-4 border-t border-[#D8E0EE] bg-white p-4 text-sm">
+              <div className="space-y-4 border-t border-[var(--separator)] bg-[var(--bg-surface)] p-4 text-sm">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor="wz-format" className="mb-1 block font-medium">
@@ -301,7 +301,7 @@ export function CreateTournamentModal({
                       id="wz-format"
                       value={format}
                       onChange={(e) => setFormat(e.target.value as TournamentFormat)}
-                      className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+                      className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm"
                     >
                       {(Object.keys(formatsText.labels) as TournamentFormat[]).map((key) => (
                         <option key={key} value={key}>
@@ -318,7 +318,7 @@ export function CreateTournamentModal({
                       id="wz-recurrence"
                       value={recurrence}
                       onChange={(e) => setRecurrence(e.target.value as RecurrenceFrequency)}
-                      className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+                      className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm"
                     >
                       {(['none', 'hourly', 'daily', 'weekly', 'monthly'] as RecurrenceFrequency[]).map(
                         (freq) => (
@@ -332,13 +332,13 @@ export function CreateTournamentModal({
                 </div>
 
                 {format !== 'single_elim' && format !== 'double_elim' && (
-                  <div className="space-y-3 border border-[#D8E0EE] bg-[#F6F8FC] p-3.5">
-                    <label className="flex min-h-[36px] items-center gap-2.5 text-xs font-medium text-[#101B3D]">
+                  <div className="space-y-3 rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] p-3.5">
+                    <label className="flex min-h-[36px] items-center gap-2.5 text-xs font-medium text-[var(--text-primary)]">
                       <input
                         type="checkbox"
                         checked={playoffStageEnabled}
                         onChange={(e) => setPlayoffStageEnabled(e.target.checked)}
-                        className="h-4 w-4 accent-[#2447E8]"
+                        className="h-4 w-4 accent-[#2563EB]"
                       />
                       <span>{formatsText.multiStage.enableLabel}</span>
                     </label>
@@ -346,7 +346,7 @@ export function CreateTournamentModal({
                       <div className="max-w-[200px]">
                         <label
                           htmlFor="wz-qualify"
-                          className="mb-1 block text-xs font-medium text-[#4A5878]"
+                          className="mb-1 block text-xs font-medium text-[var(--text-secondary)]"
                         >
                           {formatsText.multiStage.qualifyCountLabel}
                         </label>
@@ -357,7 +357,7 @@ export function CreateTournamentModal({
                           max={64}
                           value={qualifyCount}
                           onChange={(e) => setQualifyCount(Number(e.target.value))}
-                          className="min-h-[40px] w-full border border-[#D8E0EE] bg-white px-3 text-sm tabular-nums"
+                          className="min-h-[40px] w-full rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] px-3 text-sm tabular-nums"
                         />
                       </div>
                     )}
@@ -365,15 +365,15 @@ export function CreateTournamentModal({
                 )}
 
                 {format === 'battle_royale' && (
-                  <div className="space-y-3 border border-[#D8E0EE] bg-[#F6F8FC] p-3.5">
-                    <div className="text-xs font-semibold text-[#101B3D]">
+                  <div className="space-y-3 rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] p-3.5">
+                    <div className="text-xs font-semibold text-[var(--text-primary)]">
                       {formatsText.br.scoringTitle}
                     </div>
                     <div className="grid gap-3 sm:grid-cols-3">
                       <div>
                         <label
                           htmlFor="wz-br-kill"
-                          className="mb-1 block text-xs font-medium text-[#4A5878]"
+                          className="mb-1 block text-xs font-medium text-[var(--text-secondary)]"
                         >
                           {formatsText.br.killPointsLabel}
                         </label>
@@ -384,13 +384,13 @@ export function CreateTournamentModal({
                           step={1}
                           value={brKillPoints}
                           onChange={(e) => setBrKillPoints(Number(e.target.value))}
-                          className="min-h-[40px] w-full border border-[#D8E0EE] bg-white px-3 text-sm tabular-nums"
+                          className="min-h-[40px] w-full rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] px-3 text-sm tabular-nums"
                         />
                       </div>
                       <div className="sm:col-span-2">
                         <label
                           htmlFor="wz-br-placement"
-                          className="mb-1 block text-xs font-medium text-[#4A5878]"
+                          className="mb-1 block text-xs font-medium text-[var(--text-secondary)]"
                         >
                           {formatsText.br.placementPointsLabel}
                         </label>
@@ -400,19 +400,19 @@ export function CreateTournamentModal({
                           value={brPlacementInput}
                           onChange={(e) => setBrPlacementInput(e.target.value)}
                           placeholder="12, 9, 8, 7, 6, 5, 4, 3, 2, 1"
-                          className="min-h-[40px] w-full border border-[#D8E0EE] bg-white px-3 text-sm tabular-nums"
+                          className="min-h-[40px] w-full rounded-[16px] border border-[var(--separator)] bg-[var(--bg-surface)] px-3 text-sm tabular-nums"
                         />
                       </div>
                     </div>
                     {errors.brScoring && (
-                      <p className="text-xs text-[#D1293D]">{errors.brScoring}</p>
+                      <p className="text-xs text-[#FDA4AF]">{errors.brScoring}</p>
                     )}
                   </div>
                 )}
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="wz-min" className="mb-1 block text-xs font-medium text-[#4A5878]">
+                    <label htmlFor="wz-min" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                       {tournamentsText.wizard.minLabel}
                     </label>
                     <input
@@ -422,11 +422,11 @@ export function CreateTournamentModal({
                       max={256}
                       value={minParticipants}
                       onChange={(e) => setMinParticipants(Number(e.target.value))}
-                      className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm tabular-nums"
+                      className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm tabular-nums"
                     />
                   </div>
                   <div>
-                    <label htmlFor="wz-max" className="mb-1 block text-xs font-medium text-[#4A5878]">
+                    <label htmlFor="wz-max" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                       {tournamentsText.wizard.maxLabel}
                     </label>
                     <input
@@ -436,17 +436,17 @@ export function CreateTournamentModal({
                       max={512}
                       value={maxParticipants}
                       onChange={(e) => setMaxParticipants(Number(e.target.value))}
-                      className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm tabular-nums"
+                      className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm tabular-nums"
                     />
                   </div>
                 </div>
                 {errors.participants && (
-                  <p className="text-xs text-[#D1293D]">{errors.participants}</p>
+                  <p className="text-xs text-[#FDA4AF]">{errors.participants}</p>
                 )}
 
                 <div className="grid gap-4 sm:grid-cols-3">
                   <div>
-                    <label htmlFor="wz-checkin" className="mb-1 block text-xs font-medium text-[#4A5878]">
+                    <label htmlFor="wz-checkin" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                       {tournamentsText.wizard.checkInWindowLabel}
                     </label>
                     <input
@@ -456,11 +456,11 @@ export function CreateTournamentModal({
                       max={240}
                       value={checkInMinutesBefore}
                       onChange={(e) => setCheckInMinutesBefore(Number(e.target.value))}
-                      className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm tabular-nums"
+                      className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm tabular-nums"
                     />
                   </div>
                   <div>
-                    <label htmlFor="wz-lobby" className="mb-1 block text-xs font-medium text-[#4A5878]">
+                    <label htmlFor="wz-lobby" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                       {tournamentsText.wizard.lobbyTimeoutLabel}
                     </label>
                     <input
@@ -470,11 +470,11 @@ export function CreateTournamentModal({
                       max={60}
                       value={lobbyTimeoutMinutes}
                       onChange={(e) => setLobbyTimeoutMinutes(Number(e.target.value))}
-                      className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm tabular-nums"
+                      className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm tabular-nums"
                     />
                   </div>
                   <div>
-                    <label htmlFor="wz-game-to" className="mb-1 block text-xs font-medium text-[#4A5878]">
+                    <label htmlFor="wz-game-to" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                       {tournamentsText.wizard.gameTimeoutLabel}
                     </label>
                     <input
@@ -484,21 +484,21 @@ export function CreateTournamentModal({
                       max={60}
                       value={gameTimeoutMinutes}
                       onChange={(e) => setGameTimeoutMinutes(Number(e.target.value))}
-                      className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm tabular-nums"
+                      className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm tabular-nums"
                     />
                   </div>
                 </div>
-                {errors.timers && <p className="text-xs text-[#D1293D]">{errors.timers}</p>}
+                {errors.timers && <p className="text-xs text-[#FDA4AF]">{errors.timers}</p>}
 
                 <div>
-                  <label htmlFor="wz-visibility" className="mb-1 block text-xs font-medium text-[#4A5878]">
+                  <label htmlFor="wz-visibility" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                     {tournamentsText.wizard.visibilityLabel}
                   </label>
                   <select
                     id="wz-visibility"
                     value={visibility}
                     onChange={(e) => setVisibility(e.target.value as TournamentVisibility)}
-                    className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+                    className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm"
                   >
                     <option value="public">{tournamentsText.wizard.visibilityPublic}</option>
                     <option value="unlisted">{tournamentsText.wizard.visibilityUnlisted}</option>
@@ -507,7 +507,7 @@ export function CreateTournamentModal({
                 </div>
 
                 <div>
-                  <label htmlFor="wz-prize" className="mb-1 block text-xs font-medium text-[#4A5878]">
+                  <label htmlFor="wz-prize" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                     {tournamentsText.wizard.prizeTextLabel}
                   </label>
                   <input
@@ -516,10 +516,10 @@ export function CreateTournamentModal({
                     value={prizeText}
                     onChange={(e) => setPrizeText(e.target.value)}
                     placeholder={tournamentsText.wizard.prizeTextPlaceholder}
-                    className="min-h-[44px] w-full border border-[#D8E0EE] bg-[#F6F8FC] px-3 text-sm"
+                    className="min-h-[44px] w-full rounded-[12px] border border-[var(--separator)] bg-[var(--bg-surface-secondary)] px-3 text-sm"
                   />
                   {errors.prizeText && (
-                    <p className="mt-1 text-xs text-[#D1293D]">{errors.prizeText}</p>
+                    <p className="mt-1 text-xs text-[#FDA4AF]">{errors.prizeText}</p>
                   )}
                 </div>
 
@@ -533,12 +533,12 @@ export function CreateTournamentModal({
                     { checked: autoRun, set: setAutoRun, label: tournamentsText.wizard.autoRunLabel },
                     { checked: autoStartMatches, set: setAutoStartMatches, label: tournamentsText.wizard.autoStartLabel },
                   ].map((opt) => (
-                    <label key={opt.label} className="flex min-h-[38px] items-center gap-2.5 text-xs text-[#101B3D]">
+                    <label key={opt.label} className="flex min-h-[38px] items-center gap-2.5 text-xs text-[var(--text-primary)]">
                       <input
                         type="checkbox"
                         checked={opt.checked}
                         onChange={(e) => opt.set(e.target.checked)}
-                        className="h-4 w-4 accent-[#2447E8]"
+                        className="h-4 w-4 accent-[#2563EB]"
                       />
                       <span>{opt.label}</span>
                     </label>
@@ -548,7 +548,7 @@ export function CreateTournamentModal({
             </details>
 
             {submitError && (
-              <p role="alert" className="border border-[#D1293D]/40 bg-[#D1293D]/5 px-4 py-3 text-sm text-[#D1293D]">
+              <p role="alert" className="border border-[#FB7185]/40 bg-[#FB7185]/10 px-4 py-3 text-sm text-[#FDA4AF]">
                 {submitError}
               </p>
             )}
@@ -557,14 +557,14 @@ export function CreateTournamentModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[44px] border border-[#D8E0EE] px-5 py-2 text-sm font-semibold text-[#101B3D] hover:border-[#101B3D]"
+                className="min-h-[44px] border border-[var(--separator)] px-5 py-2 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--separator)]"
               >
                 {tournamentsText.wizard.cancel}
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="min-h-[44px] bg-[#2447E8] px-6 py-2 text-sm font-semibold text-white hover:bg-[#1B38BF] disabled:opacity-60"
+                className="min-h-[44px] bg-[var(--accent)] px-6 py-2 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
               >
                 {submitting ? tournamentsText.wizard.submitting : tournamentsText.wizard.submit}
               </button>

@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Calendar, CalendarX2, Plus } from 'lucide-react';
+import { Calendar, CalendarX2, ChevronRight, Plus } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import { getGameById } from '../data/gamesCatalog';
 import { formatUtcInLocalZone } from '../domain/tournamentLifecycle';
 import type { TournamentDoc } from '../domain/types';
 import { listOwnedTournaments, listPublicTournaments } from '../firebase/arenaService';
-import { commonText } from '../i18n/common';
-import { tournamentsText } from '../i18n/tournaments';
+import { useLocale } from '../i18n/LocaleContext';
+import { getUiText } from '../i18n/ui';
 import type { AppRoute } from '../components/AppShell';
 
 interface TournamentsViewProps {
@@ -19,37 +19,53 @@ interface TournamentsViewProps {
 function TournamentRow({
   tournament,
   onOpen,
+  formatLabel,
+  statusLabel,
 }: {
   tournament: TournamentDoc;
   onOpen: (id: string) => void;
+  formatLabel: string;
+  statusLabel: string;
 }) {
   const game = getGameById(tournament.gameId);
   return (
     <button
       type="button"
       onClick={() => onOpen(tournament.id)}
-      className="flex w-full flex-col gap-2 px-5 py-4 text-left transition-colors hover:bg-[#F6F8FC] sm:flex-row sm:items-center sm:justify-between"
+      className="ui-motion flex min-h-[76px] w-full flex-col gap-2 px-5 py-4 text-left hover:bg-[var(--bg-surface-secondary)] sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="min-w-0">
-        <div className="truncate font-semibold text-[#101B3D]">{tournament.name}</div>
-        <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#4A5878]">
-          <span>{game?.name ?? tournament.gameId}</span>
+        <div className="truncate text-[17px] font-semibold text-[var(--text-primary)]">
+          {tournament.name}
+        </div>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[13px] text-[var(--text-secondary)]">
+          <span className="font-medium text-[var(--text-primary)]">
+            {game?.name ?? tournament.gameId}
+          </span>
+          <span aria-hidden="true">·</span>
           <span className="tabular-nums">
             {tournament.teamSize}v{tournament.teamSize}
           </span>
+          <span aria-hidden="true">·</span>
+          <span>{formatLabel}</span>
+          <span aria-hidden="true">·</span>
           <span className="inline-flex items-center gap-1">
             <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{formatUtcInLocalZone(tournament.startsAtUtc)}</span>
           </span>
           {tournament.prizeText && (
-            <span className="font-medium text-[#101B3D]">{tournament.prizeText}</span>
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="font-semibold text-[#F5B700]">{tournament.prizeText}</span>
+            </>
           )}
         </div>
       </div>
 
-      <span className="shrink-0 text-xs font-semibold text-[#2447E8]">
-        {commonText.tournamentStatuses[tournament.status]}
-      </span>
+      <div className="flex shrink-0 items-center gap-3">
+        <span className="text-[13px] font-semibold text-[var(--accent-text)]">{statusLabel}</span>
+        <ChevronRight className="h-5 w-5 text-[var(--text-secondary)]" aria-hidden="true" />
+      </div>
     </button>
   );
 }
@@ -60,6 +76,8 @@ export function TournamentsView({
   onOpenTournament,
   onCreateTournament,
 }: TournamentsViewProps) {
+  const { locale } = useLocale();
+  const ui = getUiText(locale);
   const [publicList, setPublicList] = useState<TournamentDoc[]>([]);
   const [ownedList, setOwnedList] = useState<TournamentDoc[]>([]);
   const [loading, setLoading] = useState(true);
@@ -80,7 +98,7 @@ export function TournamentsView({
         setOwnedList(own);
       } catch {
         if (active) {
-          setError('Impossible de charger les tournois pour le moment. Réessayez plus tard.');
+          setError(ui.tournaments.loadError);
         }
       } finally {
         if (active) setLoading(false);
@@ -90,21 +108,19 @@ export function TournamentsView({
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user, ui.tournaments.loadError]);
 
-  const uniquePublic = publicList.filter(
-    (t) => !ownedList.some((own) => own.id === t.id),
-  );
+  const uniquePublic = publicList.filter((t) => !ownedList.some((own) => own.id === t.id));
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-col gap-4 border-b border-[#D8E0EE] pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-4 border-b border-[var(--separator)] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-4xl font-bold text-[#101B3D]">
-            {tournamentsText.pageTitle}
+          <h1 className="text-[32px] font-bold tracking-[-0.02em] text-[var(--text-primary)] sm:text-[36px]">
+            {ui.tournaments.title}
           </h1>
-          <p className="mt-2 max-w-2xl text-base text-[#4A5878]">
-            {tournamentsText.pageSubtitle}
+          <p className="mt-2 max-w-2xl text-[16px] text-[var(--text-secondary)]">
+            {ui.tournaments.subtitle}
           </p>
         </div>
 
@@ -112,58 +128,63 @@ export function TournamentsView({
           <button
             type="button"
             onClick={() => (user ? onCreateTournament() : onNavigate('account'))}
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap bg-[#2447E8] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1B38BF]"
+            className="ui-motion inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[14px] bg-[var(--accent)] px-5 text-[15px] font-semibold text-white hover:bg-[var(--accent-hover)]"
           >
             {user && <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />}
-            <span>
-              {user ? tournamentsText.createButton : tournamentsText.empty.actionSignedOut}
-            </span>
+            <span>{user ? ui.tournaments.createBtn : ui.tournaments.signInBtn}</span>
           </button>
         )}
       </header>
 
       {error && (
-        <p role="alert" className="border border-[#D1293D]/40 bg-white p-4 text-sm text-[#D1293D]">
+        <p
+          role="alert"
+          className="rounded-[14px] border border-[var(--danger)]/40 bg-[var(--bg-surface)] p-4 text-[14px] text-[var(--danger)]"
+        >
           {error}
         </p>
       )}
 
       {loading ? (
-        <p className="text-sm text-[#4A5878]">Chargement…</p>
+        <div className="rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-6 text-[15px] text-[var(--text-secondary)]">
+          {ui.tournaments.loading}
+        </div>
       ) : ownedList.length === 0 && uniquePublic.length === 0 ? (
-        <section className="flex flex-col gap-4 border border-[#D8E0EE] bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+        <section className="flex flex-col gap-4 rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)] p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <CalendarX2 className="mt-0.5 h-5 w-5 shrink-0 text-[#4A5878]" aria-hidden="true" />
+            <CalendarX2 className="mt-0.5 h-5 w-5 shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
             <div>
-              <h2 className="font-display text-2xl font-bold text-[#101B3D]">
-                {tournamentsText.empty.title}
+              <h2 className="text-[20px] font-bold text-[var(--text-primary)]">
+                {ui.tournaments.emptyTitle}
               </h2>
-              <p className="mt-1 max-w-xl text-sm text-[#4A5878]">
-                {tournamentsText.empty.description}
+              <p className="mt-1 max-w-xl text-[15px] text-[var(--text-secondary)]">
+                {ui.tournaments.emptyDesc}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => (user ? onCreateTournament() : onNavigate('account'))}
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap bg-[#2447E8] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1B38BF]"
+            className="ui-motion inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-[14px] bg-[var(--accent)] px-5 text-[15px] font-semibold text-white hover:bg-[var(--accent-hover)]"
           >
-            {user ? tournamentsText.createButton : tournamentsText.empty.actionSignedOut}
+            {user ? ui.tournaments.createBtn : ui.tournaments.signInBtn}
           </button>
         </section>
       ) : (
         <div className="space-y-8">
           {ownedList.length > 0 && (
             <section className="space-y-3">
-              <h2 className="font-display text-2xl font-bold text-[#101B3D]">
-                {tournamentsText.mineSectionTitle}
+              <h2 className="px-1 text-[20px] font-bold text-[var(--text-primary)]">
+                {ui.tournaments.mineTitle}
               </h2>
-              <div className="divide-y divide-[#D8E0EE] border border-[#D8E0EE] bg-white">
+              <div className="divide-y divide-[var(--separator)] overflow-hidden rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)]">
                 {ownedList.map((tournament) => (
                   <TournamentRow
                     key={tournament.id}
                     tournament={tournament}
                     onOpen={onOpenTournament}
+                    formatLabel={ui.tournaments.formats[tournament.format]}
+                    statusLabel={ui.tournaments.statuses[tournament.status]}
                   />
                 ))}
               </div>
@@ -172,15 +193,17 @@ export function TournamentsView({
 
           {uniquePublic.length > 0 && (
             <section className="space-y-3">
-              <h2 className="font-display text-2xl font-bold text-[#101B3D]">
-                {tournamentsText.publicSectionTitle}
+              <h2 className="px-1 text-[20px] font-bold text-[var(--text-primary)]">
+                {ui.tournaments.publicTitle}
               </h2>
-              <div className="divide-y divide-[#D8E0EE] border border-[#D8E0EE] bg-white">
+              <div className="divide-y divide-[var(--separator)] overflow-hidden rounded-[20px] border border-[var(--separator)] bg-[var(--bg-surface)]">
                 {uniquePublic.map((tournament) => (
                   <TournamentRow
                     key={tournament.id}
                     tournament={tournament}
                     onOpen={onOpenTournament}
+                    formatLabel={ui.tournaments.formats[tournament.format]}
+                    statusLabel={ui.tournaments.statuses[tournament.status]}
                   />
                 ))}
               </div>
